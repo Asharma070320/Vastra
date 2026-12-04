@@ -290,3 +290,17 @@ describe('reportText', () => {
     expect(text).toContain('- No spending');
   });
 });
+
+describe('narrowing a report', () => {
+  const { invoicesOf, entriesIn } = require('../src/reports/reports');
+  it('keeps one customer or all', () => {
+    const list = [{ customerId: 'a' }, { customerId: 'b' }];
+    expect(invoicesOf(list, 'a')).toEqual([{ customerId: 'a' }]);
+    expect(invoicesOf(list)).toHaveLength(2);
+  });
+  it('keeps one warehouse or all', () => {
+    const list = [{ warehouseId: 'w1' }, { warehouseId: 'w2' }];
+    expect(entriesIn(list, 'w2')).toEqual([{ warehouseId: 'w2' }]);
+    expect(entriesIn(list)).toHaveLength(2);
+  });
+});

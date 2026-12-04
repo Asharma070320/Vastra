@@ -3,6 +3,7 @@ import { FlatList, Pressable, StyleSheet, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NavigationProp } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useLanguage } from '../../i18n/store';
 import { useAuth } from '../../auth/AuthContext';
 import Icon from '../../components/Icon';
 import ScreenSheet from '../../components/ScreenSheet';
@@ -19,6 +20,7 @@ const modules = visibleModules();
 
 export default function MoreScreen({ navigation }: Props) {
   const { logout } = useAuth();
+  const { t } = useLanguage();
   const tabs = useNavigation<NavigationProp<RootTabParamList>>();
 
   /** Modules with a real screen open it; the rest open "coming soon". */
@@ -70,13 +72,13 @@ export default function MoreScreen({ navigation }: Props) {
         keyExtractor={m => m.key}
         renderItem={({ item }) => (
           <Pressable style={styles.row} onPress={() => openModule(item)}>
-            <Text style={styles.label}>{item.label}</Text>
+            <Text style={styles.label}>{t(item.label)}</Text>
             <Icon name="chevron-right" size={20} color={colors.muted} />
           </Pressable>
         )}
         ListFooterComponent={
           <Pressable style={styles.logout} onPress={logout}>
-            <Text style={styles.logoutText}>Log out</Text>
+            <Text style={styles.logoutText}>{t('Log out')}</Text>
           </Pressable>
         }
       />

@@ -46,7 +46,8 @@ export type MoreStackParamList = {
   SyncStatus: undefined;
   Employees: undefined;
   EmployeeDetail: { employeeId: string };
-  AddEmployee: undefined;
+  AddEmployee: { employeeId?: string } | undefined;
+  Attendance: undefined;
   Purchases: undefined;
   PurchaseDetail: { purchaseId: string };
   NewPurchase: { supplierId?: string } | undefined;

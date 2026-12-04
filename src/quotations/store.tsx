@@ -6,6 +6,7 @@ import { newId } from '../utils/id';
 import {
   canEdit,
   nextQuotationNumber,
+  revise,
   statusAfter,
   toNewOrder,
 } from './quotations';
@@ -59,7 +60,7 @@ export function QuotationsProvider({
     (id: string, input: NewQuotation) =>
       update(current =>
         current.map(q =>
-          q.id === id && canEdit(q) ? { ...q, ...input, status: 'draft' } : q,
+          q.id === id && canEdit(q) ? revise(q, input, Date.now()) : q,
         ),
       ),
     [update],

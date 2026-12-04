@@ -3,7 +3,9 @@ import {
   customerLedger,
   supplierBalances,
 } from '../src/accounts/accounts';
+import { balanceOf, paymentStatus } from '../src/invoices/invoices';
 import {
+  creditAsPayments,
   nextReturnNumber,
   pickedLines,
   returnableFromInvoice,
@@ -105,5 +107,30 @@ describe('returns', () => {
     expect(
       supplierBalances([{ id: 's1', name: 'S' }], [po], [], [back])[0].balance,
     ).toBe(-300);
+  });
+});
+
+describe('credit notes settle an invoice', () => {
+  // 10 x 100 + 10% GST = 1100; a 4-piece return is worth 440.
+  const credits = creditAsPayments([note()]);
+  const today = new Date('2026-12-04');
+
+  it('turns only sales notes into stand-in receipts', () => {
+    expect(credits).toHaveLength(1);
+    expect(credits[0]).toMatchObject({ invoiceId: 'i1', amount: 440 });
+    expect(creditAsPayments([note({ kind: 'purchase' })])).toEqual([]);
+  });
+
+  it('lowers the balance due', () => {
+    expect(balanceOf(invoice, credits)).toBe(660);
+  });
+
+  it('marks the invoice paid once receipts and credit cover it', () => {
+    const full = creditAsPayments([
+      note({ lines: [{ key: 'd1', name: 'Saree', qty: 10, rate: 100 }] }),
+    ]);
+    const dated = { ...invoice, dueDate: '2027-01-01' } as Invoice;
+    expect(paymentStatus(dated, full, today)).toBe('paid');
+    expect(paymentStatus(dated, credits, today)).toBe('partial');
   });
 });

@@ -1,4 +1,4 @@
-import type { Invoice } from '../invoices/types';
+import type { Invoice, Payment } from '../invoices/types';
 import { orderTotals } from '../orders/totals';
 import type { PurchaseOrder } from '../purchase/types';
 import type {
@@ -181,4 +181,23 @@ export function returnText(note: ReturnNote): string {
     `Reason: ${note.reason}`,
     `Value: ${returnTotal(note)}`,
   ].join('\n');
+}
+
+/**
+ * A sales credit note settles part of its invoice just as a receipt does.
+ * These stand-in receipts let balance and paid-status code count it without
+ * touching the cash book, which only knows real money.
+ */
+export function creditAsPayments(notes: readonly ReturnNote[]): Payment[] {
+  return notes
+    .filter(n => n.kind === 'sales')
+    .map(n => ({
+      id: `credit:${n.id}`,
+      invoiceId: n.sourceId,
+      amount: returnTotal(n),
+      mode: 'other',
+      reference: n.number,
+      note: 'Credit note',
+      at: n.createdAt,
+    }));
 }

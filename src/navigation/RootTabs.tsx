@@ -4,6 +4,7 @@ import {
   NavigatorScreenParams,
 } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useLanguage } from '../i18n/store';
 import Icon, { IconName } from '../components/Icon';
 import HomeScreen from '../screens/home/HomeScreen';
 import { colors } from '../theme';
@@ -53,6 +54,7 @@ const onTopLevelPage = (
 ) => (getFocusedRouteNameFromRoute(route) ?? firstPage) === firstPage;
 
 export default function RootTabs() {
+  const { t } = useLanguage();
   return (
     <Tab.Navigator
       initialRouteName="Home"
@@ -65,12 +67,16 @@ export default function RootTabs() {
         tabBarIcon: tabIcon(route.name),
       })}
     >
-      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen
+        name="Home"
+        component={HomeScreen}
+        options={{ title: t('Home') }}
+      />
       <Tab.Screen
         name="Catalog"
         component={CatalogStack}
         options={({ route }) => ({
-          title: 'Catalogue',
+          title: t('Catalogue'),
           tabBarStyle: onTopLevelPage(route, 'CatalogList')
             ? visibleTabBar
             : { display: 'none' as const },
@@ -80,6 +86,7 @@ export default function RootTabs() {
         name="Orders"
         component={OrdersStack}
         options={({ route }) => ({
+          title: t('Orders'),
           tabBarStyle: onTopLevelPage(route, 'OrdersList')
             ? visibleTabBar
             : { display: 'none' as const },
@@ -89,6 +96,7 @@ export default function RootTabs() {
         name="Inventory"
         component={InventoryStack}
         options={({ route }) => ({
+          title: t('Inventory'),
           tabBarStyle: onTopLevelPage(route, 'StockList')
             ? visibleTabBar
             : { display: 'none' as const },
@@ -98,6 +106,7 @@ export default function RootTabs() {
         name="More"
         component={MoreStack}
         options={({ route }) => ({
+          title: t('More'),
           tabBarStyle: onTopLevelPage(route, 'MoreMenu')
             ? visibleTabBar
             : { display: 'none' as const },

@@ -11,6 +11,7 @@ import { useInvoices } from '../invoices/store';
 import { useOrders } from '../orders/store';
 import { usePacking } from '../packing/store';
 import { useProduction } from '../production/store';
+import { useSettled } from '../returns/useSettled';
 import { usePurchases } from '../purchase/store';
 import { fetchSubscription } from '../subscription/sampleApi';
 import { createRequiredContext } from '../utils/createRequiredContext';
@@ -64,7 +65,8 @@ export function NotificationsProvider({
   const { purchases } = usePurchases();
   const { entries, counts } = useInventory();
   const { designs } = useCatalog();
-  const { invoices, payments } = useInvoices();
+  const { invoices } = useInvoices();
+  const payments = useSettled();
   const { jobs } = useProduction();
   const { packages } = usePacking();
 

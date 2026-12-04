@@ -26,24 +26,29 @@ export const REPORTS: {
   hint: string;
   /** Whether the date filter applies; stock and dues are as of today. */
   usesPeriod: boolean;
+  /** What else the report can be narrowed by. */
+  narrowBy?: 'customer' | 'warehouse';
 }[] = [
   {
     kind: 'sales',
     title: 'Sales',
     hint: 'Billed, by customer and design',
     usesPeriod: true,
+    narrowBy: 'customer',
   },
   {
     kind: 'receivables',
     title: 'Receivables',
     hint: 'What is owed, by how late it is',
     usesPeriod: false,
+    narrowBy: 'customer',
   },
   {
     kind: 'stock',
     title: 'Stock',
     hint: 'Pieces in hand and low stock',
     usesPeriod: false,
+    narrowBy: 'warehouse',
   },
   {
     kind: 'production',
@@ -58,6 +63,26 @@ export const REPORTS: {
     usesPeriod: true,
   },
 ];
+
+/** Keeps one customer's invoices; no id keeps them all. */
+export function invoicesOf<T extends { customerId: string }>(
+  invoices: readonly T[],
+  customerId?: string,
+): T[] {
+  return customerId
+    ? invoices.filter(i => i.customerId === customerId)
+    : [...invoices];
+}
+
+/** Keeps one warehouse's stock entries; no id keeps them all. */
+export function entriesIn<T extends { warehouseId: string }>(
+  entries: readonly T[],
+  warehouseId?: string,
+): T[] {
+  return warehouseId
+    ? entries.filter(e => e.warehouseId === warehouseId)
+    : [...entries];
+}
 
 /** The biggest `limit` entries of a total-by-label map, largest first. */
 export function topBars(totals: Map<string, number>, limit = 5): Bar[] {

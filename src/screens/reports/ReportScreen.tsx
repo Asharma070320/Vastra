@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -13,6 +13,8 @@ import SectionChart from '../../components/SectionChart';
 import Chip from '../../components/Chip';
 import { Card } from '../../components/FormBits';
 import { useWorkspace } from '../../hooks/useWorkspace';
+import { WAREHOUSES } from '../../inventory/warehouses';
+import { useInvoices } from '../../invoices/store';
 import type { MoreStackParamList } from '../../navigation/types';
 import { PERIODS } from '../../reports/period';
 import { REPORTS, reportText } from '../../reports/reports';
@@ -31,7 +33,27 @@ export default function ReportScreen({ navigation, route }: Props) {
   const meta = REPORTS.find(r => r.kind === kind)!;
   const { can } = useWorkspace();
   const [period, setPeriod] = useState<Period>('month');
-  const view = useReport(kind, period);
+  const { invoices } = useInvoices();
+  const [customerId, setCustomerId] = useState<string | undefined>();
+  const [warehouseId, setWarehouseId] = useState<string | undefined>();
+  const view = useReport(kind, period, { customerId, warehouseId });
+  const customers = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const i of invoices) {
+      if (i.status === 'issued') {
+        seen.set(i.customerId, i.customerName);
+      }
+    }
+    return [...seen].map(([id, name]) => ({ id, name }));
+  }, [invoices]);
+  const options =
+    meta.narrowBy === 'customer'
+      ? customers.map(c => ({ id: c.id, label: c.name }))
+      : meta.narrowBy === 'warehouse'
+      ? WAREHOUSES.map(w => ({ id: w.id, label: w.name }))
+      : [];
+  const picked = meta.narrowBy === 'customer' ? customerId : warehouseId;
+  const pick = meta.narrowBy === 'customer' ? setCustomerId : setWarehouseId;
 
   return (
     <View style={styles.screen}>
@@ -53,10 +75,28 @@ export default function ReportScreen({ navigation, route }: Props) {
           ))}
         </ScrollView>
       ) : null}
+      {options.length > 1 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.chipScroll}
+          contentContainerStyle={styles.chips}
+        >
+          <Chip label="All" on={!picked} onPress={() => pick(undefined)} />
+          {options.map(o => (
+            <Chip
+              key={o.id}
+              label={o.label}
+              on={o.id === picked}
+              onPress={() => pick(o.id)}
+            />
+          ))}
+        </ScrollView>
+      ) : null}
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          !meta.usesPeriod && styles.contentFirst,
+          !meta.usesPeriod && options.length <= 1 && styles.contentFirst,
         ]}
       >
         <View style={styles.figures}>

@@ -1,9 +1,11 @@
 import { ActivityIndicator, StatusBar, StyleSheet, View } from 'react-native';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { LanguageProvider } from './src/i18n/store';
 import { AuthProvider, useAuth } from './src/auth/AuthContext';
 import { AccountsProvider } from './src/accounts/store';
 import { CatalogProvider } from './src/catalog/store';
+import { AttendanceProvider } from './src/employees/attendanceStore';
 import { EmployeesProvider } from './src/employees/store';
 import { InventoryProvider } from './src/inventory/store';
 import { InvoicesProvider } from './src/invoices/store';
@@ -79,15 +81,19 @@ function Screens({ stage }: { stage: ReturnType<typeof useAuth>['stage'] }) {
                               <PurchaseProvider>
                                 <ReturnsProvider>
                                   <EmployeesProvider>
-                                    <SupportProvider>
-                                      <NotificationsProvider>
-                                        <PlanGate>
-                                          <NavigationContainer theme={navTheme}>
-                                            <RootTabs />
-                                          </NavigationContainer>
-                                        </PlanGate>
-                                      </NotificationsProvider>
-                                    </SupportProvider>
+                                    <AttendanceProvider>
+                                      <SupportProvider>
+                                        <NotificationsProvider>
+                                          <PlanGate>
+                                            <NavigationContainer
+                                              theme={navTheme}
+                                            >
+                                              <RootTabs />
+                                            </NavigationContainer>
+                                          </PlanGate>
+                                        </NotificationsProvider>
+                                      </SupportProvider>
+                                    </AttendanceProvider>
                                   </EmployeesProvider>
                                 </ReturnsProvider>
                               </PurchaseProvider>
@@ -109,9 +115,11 @@ function Screens({ stage }: { stage: ReturnType<typeof useAuth>['stage'] }) {
 function App() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <Gate />
-      </AuthProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <Gate />
+        </AuthProvider>
+      </LanguageProvider>
     </SafeAreaProvider>
   );
 }

@@ -9,22 +9,28 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import AppBar from '../../components/AppBar';
+import AppBarAction from '../../components/AppBarAction';
 import ContactCard from '../../components/ContactCard';
 import { Card } from '../../components/FormBits';
 import StatusBadge from '../../components/StatusBadge';
 import { PERMISSION_LABEL, permissionsOf } from '../../config/permissions';
 import { ROLE_LABEL } from '../../config/roles';
+import { earnedSalary, monthOf, summaryFor } from '../../employees/attendance';
+import { useAttendance } from '../../employees/attendanceStore';
 import { branchName } from '../../employees/employees';
 import { useEmployees } from '../../employees/store';
 import { useWorkspace } from '../../hooks/useWorkspace';
 import type { MoreStackParamList } from '../../navigation/types';
+import { toIsoDate } from '../../orders/dates';
 import { colors } from '../../theme';
+import { formatMoney } from '../../utils/format';
 
 type Props = NativeStackScreenProps<MoreStackParamList, 'EmployeeDetail'>;
 
 export default function EmployeeDetailScreen({ navigation, route }: Props) {
   const { employees, setActive } = useEmployees();
   const { can } = useWorkspace();
+  const { records } = useAttendance();
   const employee = employees.find(e => e.id === route.params.employeeId);
 
   if (!employee) {
@@ -34,6 +40,10 @@ export default function EmployeeDetailScreen({ navigation, route }: Props) {
       </View>
     );
   }
+
+  const month = monthOf(toIsoDate(new Date()));
+  const summary = summaryFor(records, employee.id, month);
+  const earned = earnedSalary(employee.monthlySalary ?? 0, summary, month);
 
   const toggle = () => {
     const next = !employee.active;
@@ -60,7 +70,20 @@ export default function EmployeeDetailScreen({ navigation, route }: Props) {
 
   return (
     <View style={styles.screen}>
-      <AppBar title={employee.name} onBack={() => navigation.goBack()} />
+      <AppBar
+        title={employee.name}
+        onBack={() => navigation.goBack()}
+        right={
+          can('employees.manage') ? (
+            <AppBarAction
+              label="EDIT"
+              onPress={() =>
+                navigation.navigate('AddEmployee', { employeeId: employee.id })
+              }
+            />
+          ) : undefined
+        }
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <Card style={styles.card}>
           <StatusBadge
@@ -75,6 +98,26 @@ export default function EmployeeDetailScreen({ navigation, route }: Props) {
           contact={{ phone: employee.phone, city: '', gstin: '', address: '' }}
           only="phone"
         />
+
+        <Card style={styles.card}>
+          <Text style={styles.heading}>This month</Text>
+          <Text style={styles.permission}>
+            Present {summary.present} · Half days {summary.half} · Absent{' '}
+            {summary.absent}
+          </Text>
+          {employee.monthlySalary ? (
+            <>
+              <Text style={styles.permission}>
+                Monthly salary {formatMoney(employee.monthlySalary)}
+              </Text>
+              <Text style={styles.earned}>
+                Earned so far {formatMoney(earned)}
+              </Text>
+            </>
+          ) : (
+            <Text style={styles.meta}>No salary set. Use EDIT to add one.</Text>
+          )}
+        </Card>
 
         <Card style={styles.card}>
           <Text style={styles.heading}>{ROLE_LABEL[employee.role]} access</Text>
@@ -119,6 +162,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     marginBottom: 6,
   },
+  earned: { marginTop: 6, fontSize: 16, fontWeight: '800', color: colors.text },
   permission: { marginTop: 6, fontSize: 14, color: colors.text },
   actions: {
     padding: 12,

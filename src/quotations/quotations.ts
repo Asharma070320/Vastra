@@ -114,6 +114,40 @@ export function toNewQuotation(form: QuotationForm, today: Date): NewQuotation {
 export const canEdit = (q: Pick<Quotation, 'status'>): boolean =>
   q.status === 'draft' || q.status === 'sent';
 
+/**
+ * Applies an edit. Changing an offer that was already sent keeps what the
+ * customer saw as an earlier revision and bumps the version; a draft was
+ * never seen, so it is simply changed. Either way it goes back to draft.
+ */
+export function revise(
+  q: Quotation,
+  input: NewQuotation,
+  now: number,
+): Quotation {
+  const current = q.revision ?? 1;
+  const wasSent = q.status === 'sent';
+  return {
+    ...q,
+    ...input,
+    status: 'draft',
+    revision: wasSent ? current + 1 : current,
+    revisions: wasSent
+      ? [
+          ...(q.revisions ?? []),
+          {
+            revision: current,
+            replacedAt: now,
+            lines: q.lines,
+            discountPercent: q.discountPercent,
+            gstPercent: q.gstPercent,
+            validUntil: q.validUntil,
+            notes: q.notes,
+          },
+        ]
+      : q.revisions,
+  };
+}
+
 /** The form filled in from a saved quotation, for editing. */
 export function formFrom(
   q: Quotation,

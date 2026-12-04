@@ -37,6 +37,10 @@ export default function EmployeesScreen({ navigation }: Props) {
       noun="employee"
       searchPlaceholder="Search by name, role or branch"
       onSelect={id => navigation.navigate('EmployeeDetail', { employeeId: id })}
+      headerAction={{
+        label: 'ATTENDANCE',
+        onPress: () => navigation.navigate('Attendance'),
+      }}
       onAdd={
         can('employees.manage')
           ? () => navigation.navigate('AddEmployee')

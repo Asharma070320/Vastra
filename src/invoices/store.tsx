@@ -14,6 +14,11 @@ type InvoicesState = {
   payments: Payment[];
   createInvoice: (input: NewInvoice) => Promise<Invoice>;
   recordPayment: (invoiceId: string, input: NewPayment) => Promise<void>;
+  /** One receipt shared over several invoices, as one payment on each. */
+  recordReceipt: (
+    parts: { invoiceId: string; amount: number }[],
+    input: Omit<NewPayment, 'amount'>,
+  ) => Promise<void>;
   /** Only an invoice with nothing received can be cancelled. */
   cancelInvoice: (invoiceId: string) => Promise<boolean>;
 };
@@ -64,6 +69,26 @@ export function InvoicesProvider({ children }: { children: React.ReactNode }) {
     [updatePayments],
   );
 
+  const recordReceipt = useCallback(
+    async (
+      parts: { invoiceId: string; amount: number }[],
+      input: Omit<NewPayment, 'amount'>,
+    ) => {
+      const at = Date.now();
+      await updatePayments(current => [
+        ...parts.map(part => ({
+          ...input,
+          amount: part.amount,
+          id: newId('pay'),
+          invoiceId: part.invoiceId,
+          at,
+        })),
+        ...current,
+      ]);
+    },
+    [updatePayments],
+  );
+
   const cancelInvoice = useCallback(
     async (invoiceId: string) => {
       if (paymentsFor(payments, invoiceId).length > 0) {
@@ -88,6 +113,7 @@ export function InvoicesProvider({ children }: { children: React.ReactNode }) {
       payments,
       createInvoice,
       recordPayment,
+      recordReceipt,
       cancelInvoice,
     }),
     [
@@ -97,6 +123,7 @@ export function InvoicesProvider({ children }: { children: React.ReactNode }) {
       payments,
       createInvoice,
       recordPayment,
+      recordReceipt,
       cancelInvoice,
     ],
   );

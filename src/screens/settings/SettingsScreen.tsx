@@ -3,6 +3,9 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAuth } from '../../auth/AuthContext';
 import AppBar from '../../components/AppBar';
+import Chip from '../../components/Chip';
+import { LANGUAGES } from '../../i18n/translate';
+import { useLanguage } from '../../i18n/store';
 import { Card } from '../../components/FormBits';
 import Icon from '../../components/Icon';
 import ScreenSheet from '../../components/ScreenSheet';
@@ -57,10 +60,13 @@ export default function SettingsScreen({ navigation }: Props) {
   const { name, branch, role, can } = useWorkspace();
   const { settings } = useSettings();
   const pending = usePending();
+  const { language, setLanguage, t } = useLanguage();
 
   return (
     <ScreenSheet
-      header={<AppBar title="Settings" onBack={() => navigation.goBack()} />}
+      header={
+        <AppBar title={t('Settings')} onBack={() => navigation.goBack()} />
+      }
     >
       <ScrollView contentContainerStyle={styles.content}>
         <Card style={styles.card}>
@@ -70,21 +76,38 @@ export default function SettingsScreen({ navigation }: Props) {
           <Info label="Signed in as" value={phone ? `+91 ${phone}` : ''} />
         </Card>
 
+        <Card style={styles.card}>
+          <Text style={styles.label}>{t('Language')}</Text>
+          <View style={styles.languages}>
+            {LANGUAGES.map(item => (
+              <Chip
+                key={item.id}
+                label={item.label}
+                on={item.id === language}
+                onPress={() => setLanguage(item.id)}
+              />
+            ))}
+          </View>
+          <Text style={styles.note}>
+            Covers the tabs, More menu and Settings so far.
+          </Text>
+        </Card>
+
         {can('settings.manage') ? (
           <NavItem
-            title="Business defaults"
+            title={t('Business defaults')}
             hint={`GST ${settings.defaultGst}% · ${settings.creditDays} days credit`}
             onPress={() => navigation.navigate('BusinessDefaults')}
           />
         ) : null}
         <NavItem
-          title="Change MPIN"
+          title={t('Change MPIN')}
           hint="Use a new 6-digit code to unlock the app"
           onPress={() => navigation.navigate('ChangeMpin')}
         />
 
         <NavItem
-          title="Sync & updates"
+          title={t('Sync & updates')}
           hint={syncSummary(
             syncState(SERVER_CONNECTED, pending),
             totalPending(pending),
@@ -105,6 +128,8 @@ const styles = StyleSheet.create({
   content: { padding: 16, gap: 12, paddingBottom: 32 },
   card: { borderRadius: 12, padding: 16, marginTop: 0 },
   info: { marginBottom: 12 },
+  languages: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  note: { marginTop: 10, fontSize: 12, color: colors.muted },
   label: { fontSize: 12, color: colors.muted },
   value: { marginTop: 2, fontSize: 15, fontWeight: '600', color: colors.text },
   nav: {

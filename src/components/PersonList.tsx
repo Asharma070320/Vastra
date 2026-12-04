@@ -3,6 +3,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSearch } from '../hooks/useSearch';
 import { colors } from '../theme';
 import AppBar from './AppBar';
+import AppBarAction from './AppBarAction';
 import Fab from './Fab';
 import Icon from './Icon';
 import ScreenSheet from './ScreenSheet';
@@ -21,6 +22,8 @@ type Props = {
   onSelect: (id: string) => void;
   /** Leave out when this user may not add people. */
   onAdd?: () => void;
+  /** A text button on the right of the title bar. */
+  headerAction?: { label: string; onPress: () => void };
 };
 
 const itemText = (item: PersonItem) => [item.name, item.sub];
@@ -35,13 +38,25 @@ export default function PersonList({
   searchPlaceholder,
   onSelect,
   onAdd,
+  headerAction,
 }: Props) {
   const { query, setQuery, results } = useSearch(items, itemText);
 
   return (
     <ScreenSheet
       header={
-        <AppBar title={title} onBack={onBack}>
+        <AppBar
+          title={title}
+          onBack={onBack}
+          right={
+            headerAction ? (
+              <AppBarAction
+                label={headerAction.label}
+                onPress={headerAction.onPress}
+              />
+            ) : undefined
+          }
+        >
           <SearchPill
             value={query}
             onChangeText={setQuery}

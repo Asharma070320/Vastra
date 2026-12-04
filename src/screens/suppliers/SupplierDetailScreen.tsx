@@ -1,5 +1,12 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import AppBar from '../../components/AppBar';
 import AppBarAction from '../../components/AppBarAction';
@@ -11,14 +18,19 @@ import { usePurchases } from '../../purchase/store';
 import StatusBadge from '../../components/StatusBadge';
 import { PURCHASE_TONE } from '../purchase/purchaseTone';
 import { formatCompactRupees } from '../../utils/format';
+import { useAccounts } from '../../accounts/store';
+import { useWorkspace } from '../../hooks/useWorkspace';
 import { useSuppliers } from '../../suppliers/store';
+import { canDeleteSupplier } from '../../suppliers/suppliers';
 import { colors } from '../../theme';
 
 type Props = NativeStackScreenProps<MoreStackParamList, 'SupplierDetail'>;
 
 export default function SupplierDetailScreen({ navigation, route }: Props) {
-  const { suppliers } = useSuppliers();
+  const { suppliers, removeSupplier } = useSuppliers();
   const { purchases } = usePurchases();
+  const { supplierPayments } = useAccounts();
+  const { can } = useWorkspace();
   const supplier = suppliers.find(s => s.id === route.params.supplierId);
   const summary = supplierSummary(purchases, route.params.supplierId);
 
@@ -29,6 +41,26 @@ export default function SupplierDetailScreen({ navigation, route }: Props) {
       </View>
     );
   }
+
+  const mayDelete =
+    can('purchase.approve') &&
+    canDeleteSupplier(supplier.id, purchases, supplierPayments);
+
+  const confirmDelete = () =>
+    Alert.alert(
+      'Delete supplier?',
+      `${supplier.name} will be removed. This cannot be undone.`,
+      [
+        { text: 'Keep', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            removeSupplier(supplier.id).then(() => navigation.goBack());
+          },
+        },
+      ],
+    );
 
   return (
     <View style={styles.screen}>
@@ -77,6 +109,11 @@ export default function SupplierDetailScreen({ navigation, route }: Props) {
             </>
           )}
         </Card>
+        {mayDelete ? (
+          <Pressable onPress={confirmDelete} style={styles.delete}>
+            <Text style={styles.deleteText}>DELETE SUPPLIER</Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
     </View>
   );
@@ -88,6 +125,8 @@ const styles = StyleSheet.create({
   card: { borderRadius: 12, padding: 16 },
   heading: { fontSize: 16, fontWeight: '800', color: colors.text },
   none: { marginTop: 8, color: colors.muted },
+  delete: { alignSelf: 'center', padding: 12 },
+  deleteText: { color: colors.error, fontWeight: '800', fontSize: 13 },
   order: {
     flexDirection: 'row',
     alignItems: 'center',

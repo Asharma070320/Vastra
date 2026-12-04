@@ -260,3 +260,49 @@ describe('numbering and sharing', () => {
     expect(text).toContain('Balance due: Rs 530.00');
   });
 });
+
+describe('sharing one receipt over invoices', () => {
+  const mk = (id: string, due: string, qty: number, customerId = 'c1') =>
+    ({
+      id,
+      number: id,
+      customerId,
+      status: 'issued',
+      lines: [{ designId: 'd', name: 'x', qty, rate: 100 }],
+      discountPercent: 0,
+      gstPercent: 0,
+      dueDate: due,
+      createdAt: Number(id.slice(1)),
+    } as unknown as import('../src/invoices/types').Invoice);
+
+  const a = mk('i1', '2027-01-10', 5); // 500
+  const b = mk('i2', '2027-01-05', 3); // 300, due earlier
+  const other = mk('i3', '2027-01-01', 9, 'c2');
+  const all = [a, b, other];
+
+  it('puts the chosen invoice first, then the oldest due', () => {
+    const { openInvoicesFor } = require('../src/invoices/invoices');
+    expect(
+      openInvoicesFor(a, all, []).map((i: { id: string }) => i.id),
+    ).toEqual(['i1', 'i2']);
+  });
+
+  it('spreads an amount and stops when it runs out', () => {
+    const { allocateReceipt } = require('../src/invoices/invoices');
+    const parts = allocateReceipt(a, all, [], 700).map(
+      (p: { invoice: { id: string }; amount: number }) => [
+        p.invoice.id,
+        p.amount,
+      ],
+    );
+    expect(parts).toEqual([
+      ['i1', 500],
+      ['i2', 200],
+    ]);
+  });
+
+  it('keeps a small receipt on the chosen invoice', () => {
+    const { allocateReceipt } = require('../src/invoices/invoices');
+    expect(allocateReceipt(a, all, [], 200)).toHaveLength(1);
+  });
+});

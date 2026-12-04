@@ -14,7 +14,11 @@ import { Card } from '../../components/FormBits';
 import StatusBadge from '../../components/StatusBadge';
 import { useWorkspace } from '../../hooks/useWorkspace';
 import type { OrdersStackParamList } from '../../navigation/types';
-import { formatDisplayDate, toIsoDate } from '../../orders/dates';
+import {
+  formatDateTime,
+  formatDisplayDate,
+  toIsoDate,
+} from '../../orders/dates';
 import { lineAmount, orderTotals } from '../../orders/totals';
 import {
   ACTION_LABEL,
@@ -22,6 +26,7 @@ import {
   canConvert,
   canEdit,
   isExpired,
+  quotationTotal,
   quotationText,
   STATUS_LABEL,
 } from '../../quotations/quotations';
@@ -71,6 +76,9 @@ export default function QuotationDetailScreen({ navigation, route }: Props) {
             tone={expired ? 'danger' : quotationTone(q.status)}
           />
           <Text style={styles.customer}>{q.customerName}</Text>
+          {(q.revision ?? 1) > 1 ? (
+            <Text style={styles.meta}>Revision {q.revision}</Text>
+          ) : null}
           <Text style={styles.meta}>
             Valid until {formatDisplayDate(q.validUntil)}
           </Text>
@@ -98,6 +106,25 @@ export default function QuotationDetailScreen({ navigation, route }: Props) {
             </Text>
           </View>
         </Card>
+        {q.revisions && q.revisions.length > 0 ? (
+          <Card style={styles.card}>
+            <Text style={styles.heading}>Earlier versions</Text>
+            {[...q.revisions].reverse().map(r => (
+              <View key={r.revision} style={styles.line}>
+                <View style={styles.lineText}>
+                  <Text style={styles.name}>Revision {r.revision}</Text>
+                  <Text style={styles.meta}>
+                    {r.lines.length} design{r.lines.length === 1 ? '' : 's'} ·
+                    replaced {formatDateTime(r.replacedAt)}
+                  </Text>
+                </View>
+                <Text style={styles.name}>
+                  {formatCompactRupees(quotationTotal(r))}
+                </Text>
+              </View>
+            ))}
+          </Card>
+        ) : null}
       </ScrollView>
       <View style={styles.actions}>
         <Pressable

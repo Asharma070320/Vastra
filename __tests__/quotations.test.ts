@@ -3,6 +3,7 @@ import {
   canConvert,
   canEdit,
   formFrom,
+  revise,
   isExpired,
   nextQuotationNumber,
   quotationTotal,
@@ -105,5 +106,43 @@ describe('editing a quotation', () => {
 
   it('shows no discount as empty', () => {
     expect(formFrom(q(), null).discount).toBe('');
+  });
+});
+
+describe('revising a quotation', () => {
+  const input = {
+    customerId: 'c1',
+    customerName: 'Ravi',
+    lines: [{ designId: 'd1', name: 'Saree', qty: 20, rate: 90 }],
+    discountPercent: 0,
+    gstPercent: 5,
+    validUntil: '2026-12-31',
+    notes: 'New price',
+  };
+
+  it('keeps what the customer saw when a sent offer changes', () => {
+    const next = revise(q({ status: 'sent' }), input, 99);
+    expect(next.status).toBe('draft');
+    expect(next.revision).toBe(2);
+    expect(next.revisions).toHaveLength(1);
+    expect(next.revisions?.[0]).toMatchObject({
+      revision: 1,
+      replacedAt: 99,
+      notes: '',
+    });
+    expect(next.lines[0].qty).toBe(20);
+  });
+
+  it('numbers later revisions on from the last', () => {
+    const second = revise(q({ status: 'sent' }), input, 1);
+    const third = revise({ ...second, status: 'sent' }, input, 2);
+    expect(third.revision).toBe(3);
+    expect(third.revisions?.map(r => r.revision)).toEqual([1, 2]);
+  });
+
+  it('does not count a draft edit as a revision', () => {
+    const next = revise(q({ status: 'draft' }), input, 1);
+    expect(next.revision).toBe(1);
+    expect(next.revisions).toBeUndefined();
   });
 });

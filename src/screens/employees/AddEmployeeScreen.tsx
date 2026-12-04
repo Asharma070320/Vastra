@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import AppBar from '../../components/AppBar';
 import BottomButton from '../../components/BottomButton';
 import Chip from '../../components/Chip';
@@ -16,7 +16,7 @@ import type { NewEmployee } from '../../employees/types';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 import { useSaveAndLeave } from '../../hooks/useSaveAndLeave';
 import { colors } from '../../theme';
-import { digitsOnly } from '../../utils/input';
+import { decimalOnly, digitsOnly } from '../../utils/input';
 
 const EMPTY: NewEmployee = {
   name: '',
@@ -27,14 +27,33 @@ const EMPTY: NewEmployee = {
 
 export default function AddEmployeeScreen() {
   const navigation = useNavigation();
-  const { employees, addEmployee } = useEmployees();
-  const [form, setForm] = useState<NewEmployee>(EMPTY);
+  const employeeId = (useRoute().params as { employeeId?: string } | undefined)
+    ?.employeeId;
+  const { employees, addEmployee, updateEmployee } = useEmployees();
+  const existing = employees.find(e => e.id === employeeId);
+  const [form, setForm] = useState<NewEmployee>(() =>
+    existing
+      ? {
+          name: existing.name,
+          phone: existing.phone,
+          role: existing.role,
+          branchId: existing.branchId,
+        }
+      : EMPTY,
+  );
+  const [salary, setSalary] = useState(
+    existing?.monthlySalary ? String(existing.monthlySalary) : '',
+  );
   const [errors, setErrors] = useState<EmployeeErrors>({});
 
-  const allowLeaving = useDiscardGuard(
-    !!(form.name || form.phone),
-    'Discard employee?',
-  );
+  const dirty = existing
+    ? form.name !== existing.name ||
+      form.phone !== existing.phone ||
+      form.role !== existing.role ||
+      form.branchId !== existing.branchId ||
+      salary !== (existing.monthlySalary ? String(existing.monthlySalary) : '')
+    : !!(form.name || form.phone || salary);
+  const allowLeaving = useDiscardGuard(dirty, 'Discard employee?');
   const { saving, save: saveAndLeave } = useSaveAndLeave(allowLeaving);
 
   const set = <K extends keyof NewEmployee>(key: K, value: NewEmployee[K]) => {
@@ -43,17 +62,27 @@ export default function AddEmployeeScreen() {
   };
 
   const save = () => {
-    const found = validateEmployee(form, employees);
+    const input = {
+      ...form,
+      name: form.name.trim(),
+      monthlySalary: salary ? Number(salary) : undefined,
+    };
+    const found = validateEmployee(input, employees, existing?.id);
     if (Object.keys(found).length > 0) {
       setErrors(found);
       return;
     }
-    saveAndLeave(() => addEmployee({ ...form, name: form.name.trim() }));
+    saveAndLeave(() =>
+      existing ? updateEmployee(existing.id, input) : addEmployee(input),
+    );
   };
 
   return (
     <View style={styles.screen}>
-      <AppBar title="Add Employee" onBack={() => navigation.goBack()} />
+      <AppBar
+        title={existing ? 'Edit Employee' : 'Add Employee'}
+        onBack={() => navigation.goBack()}
+      />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.form}
@@ -72,6 +101,17 @@ export default function AddEmployeeScreen() {
           onChangeText={text => set('phone', digitsOnly(text).slice(0, 10))}
           keyboardType="number-pad"
           error={errors.phone}
+        />
+
+        <Field
+          label="Monthly salary (optional)"
+          value={salary}
+          onChangeText={text => {
+            setSalary(decimalOnly(text));
+            setErrors(c => ({ ...c, salary: undefined }));
+          }}
+          keyboardType="decimal-pad"
+          error={errors.salary}
         />
 
         <Text style={styles.heading}>Role</Text>
@@ -99,7 +139,9 @@ export default function AddEmployeeScreen() {
         </View>
       </ScrollView>
       <BottomButton
-        label={saving ? 'SAVING...' : 'SAVE EMPLOYEE'}
+        label={
+          saving ? 'SAVING...' : existing ? 'SAVE CHANGES' : 'SAVE EMPLOYEE'
+        }
         onPress={save}
         disabled={saving}
       />

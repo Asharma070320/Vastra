@@ -28,6 +28,7 @@ import { useInvoices } from '../../invoices/store';
 import type { MoreStackParamList } from '../../navigation/types';
 import { formatDateTime, formatDisplayDate } from '../../orders/dates';
 import { lineAmount } from '../../orders/totals';
+import { useSettled } from '../../returns/useSettled';
 import { colors } from '../../theme';
 import { formatCompactRupees } from '../../utils/format';
 import { PAYMENT_TONE } from './paymentTone';
@@ -37,6 +38,7 @@ type Props = NativeStackScreenProps<MoreStackParamList, 'InvoiceDetail'>;
 
 export default function InvoiceDetailScreen({ navigation, route }: Props) {
   const { invoices, payments, cancelInvoice } = useInvoices();
+  const settled = useSettled();
   const { can } = useWorkspace();
   const invoice = invoices.find(i => i.id === route.params.invoiceId);
 
@@ -49,11 +51,15 @@ export default function InvoiceDetailScreen({ navigation, route }: Props) {
   }
 
   const cancelled = invoice.status === 'cancelled';
-  const status = paymentStatus(invoice, payments, new Date());
-  const balance = balanceOf(invoice, payments);
+  const status = paymentStatus(invoice, settled, new Date());
+  const balance = balanceOf(invoice, settled);
+  const credited = paidOf(settled, invoice.id) - paidOf(payments, invoice.id);
   const received = paymentsFor(payments, invoice.id);
   const mayCancel =
-    !cancelled && received.length === 0 && can('invoices.create');
+    !cancelled &&
+    received.length === 0 &&
+    credited === 0 &&
+    can('invoices.create');
 
   const confirmCancel = () =>
     Alert.alert(
@@ -123,6 +129,12 @@ export default function InvoiceDetailScreen({ navigation, route }: Props) {
                 label="Received"
                 value={formatCompactRupees(paidOf(payments, invoice.id))}
               />
+              {credited > 0 ? (
+                <MoneyRow
+                  label="Credit notes"
+                  value={formatCompactRupees(credited)}
+                />
+              ) : null}
               <MoneyRow
                 label="Balance due"
                 value={formatCompactRupees(balance)}

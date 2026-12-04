@@ -20,6 +20,7 @@ import type { Invoice } from '../../invoices/types';
 import type { MoreStackParamList } from '../../navigation/types';
 import { colors } from '../../theme';
 import { formatCompactRupees } from '../../utils/format';
+import { useSettled } from '../../returns/useSettled';
 import InvoiceCard from './InvoiceCard';
 
 type Props = NativeStackScreenProps<MoreStackParamList, 'Invoices'>;
@@ -27,7 +28,8 @@ type Props = NativeStackScreenProps<MoreStackParamList, 'Invoices'>;
 const invoiceText = (i: Invoice) => [i.number, i.customerName, i.orderNumber];
 
 export default function InvoicesScreen({ navigation, route }: Props) {
-  const { invoices, payments, ready } = useInvoices();
+  const { invoices, ready } = useInvoices();
+  const payments = useSettled();
   const { can } = useWorkspace();
   const [group, setGroup] = useState<InvoiceGroup>(
     route.params?.group ?? 'all',

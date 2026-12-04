@@ -8,8 +8,10 @@ import { Card, Field } from '../../components/FormBits';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 import { useSaveAndLeave } from '../../hooks/useSaveAndLeave';
 import {
+  allocateReceipt,
   balanceOf,
   MODE_LABEL,
+  openInvoicesFor,
   PAYMENT_MODES,
   PaymentErrors,
   referenceLabel,
@@ -17,6 +19,7 @@ import {
 } from '../../invoices/invoices';
 import { useInvoices } from '../../invoices/store';
 import type { PaymentMode } from '../../invoices/types';
+import { useSettled } from '../../returns/useSettled';
 import type { MoreStackParamList } from '../../navigation/types';
 import { colors } from '../../theme';
 import { formatCompactRupees } from '../../utils/format';
@@ -25,9 +28,15 @@ import { decimalOnly } from '../../utils/input';
 type Props = NativeStackScreenProps<MoreStackParamList, 'RecordPayment'>;
 
 export default function RecordPaymentScreen({ navigation, route }: Props) {
-  const { invoices, payments, recordPayment } = useInvoices();
+  const { invoices, recordReceipt } = useInvoices();
+  const payments = useSettled();
   const invoice = invoices.find(i => i.id === route.params.invoiceId);
   const balance = invoice ? balanceOf(invoice, payments) : 0;
+  const siblings = invoice ? openInvoicesFor(invoice, invoices, payments) : [];
+  const customerDue = siblings.reduce(
+    (sum, i) => sum + balanceOf(i, payments),
+    0,
+  );
   const [amount, setAmount] = useState(String(balance));
   const [mode, setMode] = useState<PaymentMode>('cash');
   const [reference, setReference] = useState('');
@@ -48,6 +57,13 @@ export default function RecordPaymentScreen({ navigation, route }: Props) {
     );
   }
 
+  const split = allocateReceipt(
+    invoice,
+    invoices,
+    payments,
+    Math.min(Number(amount) || 0, customerDue),
+  );
+
   const save = () => {
     const input = {
       amount: Number(amount) || 0,
@@ -55,12 +71,19 @@ export default function RecordPaymentScreen({ navigation, route }: Props) {
       reference: reference.trim(),
       note: note.trim(),
     };
-    const found = validatePayment(input, balance);
+    const found = validatePayment(input, customerDue);
     if (Object.keys(found).length > 0) {
       setErrors(found);
       return;
     }
-    saveAndLeave(() => recordPayment(invoice.id, input));
+    const { amount: total, ...rest } = input;
+    const parts = allocateReceipt(invoice, invoices, payments, total).map(
+      a => ({
+        invoiceId: a.invoice.id,
+        amount: a.amount,
+      }),
+    );
+    saveAndLeave(() => recordReceipt(parts, rest));
   };
 
   return (
@@ -119,8 +142,20 @@ export default function RecordPaymentScreen({ navigation, route }: Props) {
           />
           <Field label="Note" value={note} onChangeText={setNote} />
         </Card>
+        {split.length > 1 ? (
+          <Card style={styles.card}>
+            <Text style={styles.caption}>This receipt is shared over</Text>
+            {split.map(a => (
+              <Text key={a.invoice.id} style={styles.meta}>
+                {a.invoice.number} · {formatCompactRupees(a.amount)}
+              </Text>
+            ))}
+          </Card>
+        ) : null}
         <Text style={styles.note}>
-          A part payment is fine; the rest stays due on the invoice.
+          {siblings.length > 1
+            ? 'More than this invoice is fine: the extra goes to the same customer’s other open invoices, oldest due first.'
+            : 'A part payment is fine; the rest stays due on the invoice.'}
         </Text>
       </ScrollView>
       <BottomButton

@@ -9,6 +9,17 @@ export type QuotationStatus =
 
 export type QuotationAction = 'send' | 'accept' | 'reject';
 
+/** What an offer said before it was changed after being sent. */
+export type QuotationRevision = Pick<
+  Quotation,
+  'lines' | 'discountPercent' | 'gstPercent' | 'validUntil' | 'notes'
+> & {
+  /** 1 for the first version sent. */
+  revision: number;
+  /** When it was replaced by the next version. */
+  replacedAt: number;
+};
+
 export type Quotation = {
   id: string;
   /** Shown to people, e.g. "QT-1001". */
@@ -22,6 +33,10 @@ export type Quotation = {
   validUntil: string;
   notes: string;
   status: QuotationStatus;
+  /** Which version this is; absent on older records, meaning 1. */
+  revision?: number;
+  /** Earlier versions that had already been sent, oldest first. */
+  revisions?: QuotationRevision[];
   /** The order made from this quotation, once converted. */
   orderId?: string;
   createdAt: number;

@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AddCustomerScreen from '../screens/customers/AddCustomerScreen';
 import CustomerDetailScreen from '../screens/customers/CustomerDetailScreen';
 import CustomersScreen from '../screens/customers/CustomersScreen';
+import AttendanceScreen from '../screens/employees/AttendanceScreen';
 import AddEmployeeScreen from '../screens/employees/AddEmployeeScreen';
 import EmployeeDetailScreen from '../screens/employees/EmployeeDetailScreen';
 import EmployeesScreen from '../screens/employees/EmployeesScreen';
@@ -102,6 +103,7 @@ export default function MoreStack() {
       <Stack.Screen name="Employees" component={EmployeesScreen} />
       <Stack.Screen name="EmployeeDetail" component={EmployeeDetailScreen} />
       <Stack.Screen name="AddEmployee" component={AddEmployeeScreen} />
+      <Stack.Screen name="Attendance" component={AttendanceScreen} />
       <Stack.Screen name="Purchases" component={PurchasesScreen} />
       <Stack.Screen name="PurchaseDetail" component={PurchaseDetailScreen} />
       <Stack.Screen name="NewPurchase" component={NewPurchaseScreen} />

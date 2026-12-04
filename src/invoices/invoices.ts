@@ -137,6 +137,51 @@ export const referenceLabel = (mode: PaymentMode) =>
 
 export type PaymentErrors = { amount?: string; reference?: string };
 
+export type Allocation = { invoice: Invoice; amount: number };
+
+/** Open invoices of the same customer, the chosen one first, then oldest due. */
+export function openInvoicesFor(
+  chosen: Invoice,
+  invoices: readonly Invoice[],
+  payments: readonly Payment[],
+): Invoice[] {
+  const others = live(invoices)
+    .filter(
+      i =>
+        i.customerId === chosen.customerId &&
+        i.id !== chosen.id &&
+        balanceOf(i, payments) > 0,
+    )
+    .sort(
+      (a, b) => a.dueDate.localeCompare(b.dueDate) || a.createdAt - b.createdAt,
+    );
+  return [chosen, ...others].filter(i => balanceOf(i, payments) > 0);
+}
+
+/**
+ * Spreads one receipt over the customer's open invoices: the chosen one
+ * first, then the rest oldest due first. Anything beyond what is owed in
+ * total is left out, so callers must check the amount first.
+ */
+export function allocateReceipt(
+  chosen: Invoice,
+  invoices: readonly Invoice[],
+  payments: readonly Payment[],
+  amount: number,
+): Allocation[] {
+  let left = round2(amount);
+  const out: Allocation[] = [];
+  for (const invoice of openInvoicesFor(chosen, invoices, payments)) {
+    if (left <= 0) {
+      break;
+    }
+    const part = Math.min(left, balanceOf(invoice, payments));
+    out.push({ invoice, amount: round2(part) });
+    left = round2(left - part);
+  }
+  return out;
+}
+
 /** Checks a receipt against what is still owed; empty result means valid. */
 export function validatePayment(
   input: NewPayment,

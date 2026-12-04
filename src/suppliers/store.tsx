@@ -11,6 +11,7 @@ type SuppliersState = {
   suppliers: Supplier[];
   addSupplier: (input: NewSupplier) => Promise<Supplier>;
   updateSupplier: (id: string, changes: NewSupplier) => Promise<void>;
+  removeSupplier: (id: string) => Promise<void>;
 };
 
 const [SuppliersContextProvider, useSuppliers] =
@@ -45,9 +46,20 @@ export function SuppliersProvider({ children }: { children: React.ReactNode }) {
     [update],
   );
 
+  const removeSupplier = useCallback(
+    (id: string) => update(current => current.filter(x => x.id !== id)),
+    [update],
+  );
+
   const value = useMemo(
-    () => ({ ready, suppliers: items, addSupplier, updateSupplier }),
-    [ready, items, addSupplier, updateSupplier],
+    () => ({
+      ready,
+      suppliers: items,
+      addSupplier,
+      updateSupplier,
+      removeSupplier,
+    }),
+    [ready, items, addSupplier, updateSupplier, removeSupplier],
   );
 
   return (
