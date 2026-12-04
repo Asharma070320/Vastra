@@ -35,3 +35,13 @@ export function formatCompactRupees(value: number): string {
   }
   return `${sign}${RUPEE}${groupIndian(Math.round(abs))}`;
 }
+
+/** Exact rupees with Indian grouping and paise only when there are some: "₹12,345.50". */
+export function formatMoney(value: number): string {
+  const sign = value < 0 ? '-' : '';
+  const abs = Math.round((Math.abs(value) + Number.EPSILON) * 100) / 100;
+  const whole = Math.floor(abs);
+  const paise = Math.round((abs - whole) * 100);
+  const tail = paise > 0 ? `.${String(paise).padStart(2, '0')}` : '';
+  return `${sign}${RUPEE}${groupIndian(whole)}${tail}`;
+}

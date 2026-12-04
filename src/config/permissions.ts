@@ -13,7 +13,8 @@ export type Permission =
   | 'packing.create'
   | 'packing.dispatch'
   | 'invoices.create'
-  | 'payments.record';
+  | 'payments.record'
+  | 'accounts.manage';
 
 /** What each role may do. The server will provide this later. */
 const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
@@ -31,6 +32,7 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'packing.dispatch',
     'invoices.create',
     'payments.record',
+    'accounts.manage',
   ],
   sales: ['orders.create', 'orders.cancel'],
   production: ['production.create', 'production.update'],

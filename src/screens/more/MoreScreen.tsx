@@ -32,6 +32,8 @@ export default function MoreScreen({ navigation }: Props) {
         return navigation.navigate('Dispatch');
       case 'invoices':
         return navigation.navigate('Invoices');
+      case 'accounts':
+        return navigation.navigate('Accounts');
       default:
         return navigation.navigate('Module', { title: item.label });
     }

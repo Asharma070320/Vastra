@@ -1,3 +1,4 @@
+import type { LedgerParty } from '../screens/accounts/partyCopy';
 import type { InvoiceGroup } from '../invoices/invoices';
 import type { DispatchGroup } from '../packing/dispatch';
 import type { PackageGroup } from '../packing/packing';
@@ -62,6 +63,13 @@ export type MoreStackParamList = {
     | undefined;
   PickInvoiceOrder: undefined;
   RecordPayment: { invoiceId: string };
+  Accounts: undefined;
+  CashBook: undefined;
+  Expenses: undefined;
+  AddExpense: undefined;
+  Ledgers: { party: LedgerParty };
+  LedgerDetail: { party: LedgerParty; partyId: string };
+  PayKarigar: { karigarId: string };
 };
 
 export type OrdersStackParamList = {

@@ -2,6 +2,7 @@ import { ActivityIndicator, StatusBar, StyleSheet, View } from 'react-native';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from './src/auth/AuthContext';
+import { AccountsProvider } from './src/accounts/store';
 import { CatalogProvider } from './src/catalog/store';
 import { InventoryProvider } from './src/inventory/store';
 import { InvoicesProvider } from './src/invoices/store';
@@ -60,9 +61,11 @@ function Screens({ stage }: { stage: ReturnType<typeof useAuth>['stage'] }) {
               <ProductionProvider>
                 <PackingProvider>
                   <InvoicesProvider>
-                    <NavigationContainer theme={navTheme}>
-                      <RootTabs />
-                    </NavigationContainer>
+                    <AccountsProvider>
+                      <NavigationContainer theme={navTheme}>
+                        <RootTabs />
+                      </NavigationContainer>
+                    </AccountsProvider>
                   </InvoicesProvider>
                 </PackingProvider>
               </ProductionProvider>
