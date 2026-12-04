@@ -2,6 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import AppBar from '../../components/AppBar';
+import AppBarAction from '../../components/AppBarAction';
 import ContactCard from '../../components/ContactCard';
 import { Card } from '../../components/FormBits';
 import StatusBadge from '../../components/StatusBadge';
@@ -30,7 +31,18 @@ export default function CustomerDetailScreen({ navigation, route }: Props) {
 
   return (
     <View style={styles.screen}>
-      <AppBar title={customer.name} onBack={() => navigation.goBack()} />
+      <AppBar
+        title={customer.name}
+        onBack={() => navigation.goBack()}
+        right={
+          <AppBarAction
+            label="EDIT"
+            onPress={() =>
+              navigation.navigate('AddCustomer', { customerId: customer.id })
+            }
+          />
+        }
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <ContactCard contact={customer} />
 

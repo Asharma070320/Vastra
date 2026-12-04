@@ -87,6 +87,11 @@ export default function AccountsScreen({ navigation }: Props) {
           onPress={() => navigation.navigate('Ledgers', { party: 'supplier' })}
         />
         <Row
+          title="Move money"
+          hint="Cash to bank, or set an opening balance"
+          onPress={() => navigation.navigate('MoveMoney')}
+        />
+        <Row
           title="Expenses"
           hint="Rent, salary, transport and more"
           onPress={() => navigation.navigate('Expenses')}

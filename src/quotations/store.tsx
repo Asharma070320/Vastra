@@ -3,7 +3,12 @@ import { useStoredList } from '../hooks/useStoredList';
 import { useOrders } from '../orders/store';
 import { createRequiredContext } from '../utils/createRequiredContext';
 import { newId } from '../utils/id';
-import { nextQuotationNumber, statusAfter, toNewOrder } from './quotations';
+import {
+  canEdit,
+  nextQuotationNumber,
+  statusAfter,
+  toNewOrder,
+} from './quotations';
 import type { NewQuotation, Quotation, QuotationAction } from './types';
 
 const QUOTATIONS_KEY = 'vastra.quotations.v1';
@@ -12,6 +17,8 @@ type QuotationsState = {
   ready: boolean;
   quotations: Quotation[];
   createQuotation: (input: NewQuotation) => Promise<void>;
+  /** A changed offer goes back to draft so it is sent again. */
+  updateQuotation: (id: string, input: NewQuotation) => Promise<void>;
   runAction: (id: string, action: QuotationAction) => Promise<void>;
   /** Makes a pending order from the quotation and links the two. */
   convert: (id: string) => Promise<void>;
@@ -48,6 +55,16 @@ export function QuotationsProvider({
     [update],
   );
 
+  const updateQuotation = useCallback(
+    (id: string, input: NewQuotation) =>
+      update(current =>
+        current.map(q =>
+          q.id === id && canEdit(q) ? { ...q, ...input, status: 'draft' } : q,
+        ),
+      ),
+    [update],
+  );
+
   const runAction = useCallback(
     (id: string, action: QuotationAction) =>
       update(current =>
@@ -79,10 +96,11 @@ export function QuotationsProvider({
       ready: list.ready,
       quotations: items,
       createQuotation,
+      updateQuotation,
       runAction,
       convert,
     }),
-    [list.ready, items, createQuotation, runAction, convert],
+    [list.ready, items, createQuotation, updateQuotation, runAction, convert],
   );
 
   return (

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import AppBar from '../../components/AppBar';
 import BottomButton from '../../components/BottomButton';
 import { Field } from '../../components/FormBits';
@@ -22,11 +22,28 @@ const EMPTY: NewCustomer = {
 
 export default function AddCustomerScreen() {
   const navigation = useNavigation();
-  const { addCustomer } = useOrders();
-  const [form, setForm] = useState<NewCustomer>(EMPTY);
+  const customerId = (useRoute().params as { customerId?: string } | undefined)
+    ?.customerId;
+  const { customers, addCustomer, updateCustomer } = useOrders();
+  const existing = customers.find(c => c.id === customerId);
+  const [form, setForm] = useState<NewCustomer>(() =>
+    existing
+      ? {
+          name: existing.name,
+          phone: existing.phone,
+          city: existing.city,
+          gstin: existing.gstin,
+          address: existing.address,
+        }
+      : EMPTY,
+  );
   const [errors, setErrors] = useState<CustomerErrors>({});
 
-  const dirty = Object.values(form).some(Boolean);
+  const dirty = existing
+    ? Object.keys(form).some(
+        k => form[k as keyof NewCustomer] !== existing[k as keyof NewCustomer],
+      )
+    : Object.values(form).some(Boolean);
   const allowLeaving = useDiscardGuard(dirty, 'Discard customer?');
   const { saving, save: saveAndLeave } = useSaveAndLeave(allowLeaving);
 
@@ -41,20 +58,24 @@ export default function AddCustomerScreen() {
       setErrors(found);
       return;
     }
+    const values = {
+      name: form.name.trim(),
+      phone: form.phone,
+      city: form.city.trim(),
+      gstin: form.gstin,
+      address: form.address.trim(),
+    };
     saveAndLeave(() =>
-      addCustomer({
-        name: form.name.trim(),
-        phone: form.phone,
-        city: form.city.trim(),
-        gstin: form.gstin,
-        address: form.address.trim(),
-      }),
+      existing ? updateCustomer(existing.id, values) : addCustomer(values),
     );
   };
 
   return (
     <View style={styles.screen}>
-      <AppBar title="Add Customer" onBack={() => navigation.goBack()} />
+      <AppBar
+        title={existing ? 'Edit Customer' : 'Add Customer'}
+        onBack={() => navigation.goBack()}
+      />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.form}
@@ -89,7 +110,9 @@ export default function AddCustomerScreen() {
         />
       </ScrollView>
       <BottomButton
-        label={saving ? 'SAVING...' : 'SAVE CUSTOMER'}
+        label={
+          saving ? 'SAVING...' : existing ? 'SAVE CHANGES' : 'SAVE CUSTOMER'
+        }
         onPress={save}
         disabled={saving}
       />

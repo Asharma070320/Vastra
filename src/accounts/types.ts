@@ -37,3 +37,21 @@ export type SupplierPayment = {
 };
 
 export type NewSupplierPayment = Omit<SupplierPayment, 'id' | 'at'>;
+
+/**
+ * Money moved between the till and the bank, or the balance an account
+ * started with when the app was set up.
+ */
+export type MoneyMove = {
+  id: string;
+  kind: 'transfer' | 'opening';
+  /** Transfers only: where the money came from. */
+  from?: Account;
+  /** Where it went, or the account being opened. */
+  to: Account;
+  amount: number;
+  note: string;
+  at: number;
+};
+
+export type NewMoneyMove = Omit<MoneyMove, 'id' | 'at'>;

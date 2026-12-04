@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import AppBar from '../../components/AppBar';
+import AppBarAction from '../../components/AppBarAction';
 import { Card } from '../../components/FormBits';
 import StatusBadge from '../../components/StatusBadge';
 import { useWorkspace } from '../../hooks/useWorkspace';
@@ -19,6 +20,7 @@ import {
   ACTION_LABEL,
   availableActions,
   canConvert,
+  canEdit,
   isExpired,
   quotationText,
   STATUS_LABEL,
@@ -48,7 +50,20 @@ export default function QuotationDetailScreen({ navigation, route }: Props) {
 
   return (
     <View style={styles.screen}>
-      <AppBar title={q.number} onBack={() => navigation.goBack()} />
+      <AppBar
+        title={q.number}
+        onBack={() => navigation.goBack()}
+        right={
+          manage && canEdit(q) ? (
+            <AppBarAction
+              label="EDIT"
+              onPress={() =>
+                navigation.navigate('NewQuotation', { quotationId: q.id })
+              }
+            />
+          ) : undefined
+        }
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <Card style={styles.card}>
           <StatusBadge

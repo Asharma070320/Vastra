@@ -10,6 +10,7 @@ type SuppliersState = {
   ready: boolean;
   suppliers: Supplier[];
   addSupplier: (input: NewSupplier) => Promise<Supplier>;
+  updateSupplier: (id: string, changes: NewSupplier) => Promise<void>;
 };
 
 const [SuppliersContextProvider, useSuppliers] =
@@ -34,9 +35,19 @@ export function SuppliersProvider({ children }: { children: React.ReactNode }) {
     [update],
   );
 
+  const updateSupplier = useCallback(
+    (id: string, changes: NewSupplier) =>
+      update(current =>
+        current.map(x =>
+          x.id === id ? { ...x, ...changes, name: changes.name.trim() } : x,
+        ),
+      ),
+    [update],
+  );
+
   const value = useMemo(
-    () => ({ ready, suppliers: items, addSupplier }),
-    [ready, items, addSupplier],
+    () => ({ ready, suppliers: items, addSupplier, updateSupplier }),
+    [ready, items, addSupplier, updateSupplier],
   );
 
   return (

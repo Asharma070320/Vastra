@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import AppBar from '../../components/AppBar';
 import BottomButton from '../../components/BottomButton';
 import { Field } from '../../components/FormBits';
@@ -22,11 +22,28 @@ const EMPTY: NewSupplier = {
 
 export default function AddSupplierScreen() {
   const navigation = useNavigation();
-  const { addSupplier } = useSuppliers();
-  const [form, setForm] = useState<NewSupplier>(EMPTY);
+  const supplierId = (useRoute().params as { supplierId?: string } | undefined)
+    ?.supplierId;
+  const { suppliers, addSupplier, updateSupplier } = useSuppliers();
+  const existing = suppliers.find(s => s.id === supplierId);
+  const [form, setForm] = useState<NewSupplier>(() =>
+    existing
+      ? {
+          name: existing.name,
+          phone: existing.phone,
+          city: existing.city,
+          gstin: existing.gstin,
+          address: existing.address,
+        }
+      : EMPTY,
+  );
   const [errors, setErrors] = useState<SupplierErrors>({});
 
-  const dirty = Object.values(form).some(Boolean);
+  const dirty = existing
+    ? Object.keys(form).some(
+        k => form[k as keyof NewSupplier] !== existing[k as keyof NewSupplier],
+      )
+    : Object.values(form).some(Boolean);
   const allowLeaving = useDiscardGuard(dirty, 'Discard supplier?');
   const { saving, save: saveAndLeave } = useSaveAndLeave(allowLeaving);
 
@@ -41,20 +58,24 @@ export default function AddSupplierScreen() {
       setErrors(found);
       return;
     }
+    const values = {
+      name: form.name.trim(),
+      phone: form.phone,
+      city: form.city.trim(),
+      gstin: form.gstin,
+      address: form.address.trim(),
+    };
     saveAndLeave(() =>
-      addSupplier({
-        name: form.name.trim(),
-        phone: form.phone,
-        city: form.city.trim(),
-        gstin: form.gstin,
-        address: form.address.trim(),
-      }),
+      existing ? updateSupplier(existing.id, values) : addSupplier(values),
     );
   };
 
   return (
     <View style={styles.screen}>
-      <AppBar title="Add Supplier" onBack={() => navigation.goBack()} />
+      <AppBar
+        title={existing ? 'Edit Supplier' : 'Add Supplier'}
+        onBack={() => navigation.goBack()}
+      />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.form}
@@ -89,7 +110,9 @@ export default function AddSupplierScreen() {
         />
       </ScrollView>
       <BottomButton
-        label={saving ? 'SAVING...' : 'SAVE SUPPLIER'}
+        label={
+          saving ? 'SAVING...' : existing ? 'SAVE CHANGES' : 'SAVE SUPPLIER'
+        }
         onPress={save}
         disabled={saving}
       />

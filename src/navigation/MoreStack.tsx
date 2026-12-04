@@ -44,6 +44,7 @@ import ExpensesScreen from '../screens/accounts/ExpensesScreen';
 import LedgerDetailScreen from '../screens/accounts/LedgerDetailScreen';
 import LedgersScreen from '../screens/accounts/LedgersScreen';
 import PayKarigarScreen from '../screens/accounts/PayKarigarScreen';
+import MoveMoneyScreen from '../screens/accounts/MoveMoneyScreen';
 import PaySupplierScreen from '../screens/accounts/PaySupplierScreen';
 import InvoiceDetailScreen from '../screens/invoices/InvoiceDetailScreen';
 import InvoicesScreen from '../screens/invoices/InvoicesScreen';
@@ -136,6 +137,7 @@ export default function MoreStack() {
         name="PickReturnSource"
         component={PickReturnSourceScreen}
       />
+      <Stack.Screen name="MoveMoney" component={MoveMoneyScreen} />
       <Stack.Screen name="PayKarigar" component={PayKarigarScreen} />
       <Stack.Screen name="PaySupplier" component={PaySupplierScreen} />
       <Stack.Screen name="Invoices" component={InvoicesScreen} />

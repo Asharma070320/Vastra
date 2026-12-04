@@ -21,7 +21,7 @@ export function useAccountBooks() {
   const { returns } = useReturns();
   const { suppliers } = useSuppliers();
   const { purchases } = usePurchases();
-  const { expenses, karigarPayments, supplierPayments } = useAccounts();
+  const { expenses, karigarPayments, supplierPayments, moves } = useAccounts();
 
   return useMemo(() => {
     const entries = cashBook(
@@ -30,6 +30,7 @@ export function useAccountBooks() {
       expenses,
       karigarPayments,
       supplierPayments,
+      moves,
     );
     const customers = customerBalances(invoices, payments, returns);
     const karigarRows = karigarBalances(karigars, jobs, karigarPayments);
@@ -58,5 +59,6 @@ export function useAccountBooks() {
     expenses,
     karigarPayments,
     supplierPayments,
+    moves,
   ]);
 }

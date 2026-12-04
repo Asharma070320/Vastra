@@ -29,10 +29,10 @@ export type MoreStackParamList = {
   Module: { title: string };
   Customers: undefined;
   CustomerDetail: { customerId: string };
-  AddCustomer: undefined;
+  AddCustomer: { customerId?: string } | undefined;
   Suppliers: undefined;
   SupplierDetail: { supplierId: string };
-  AddSupplier: undefined;
+  AddSupplier: { supplierId?: string } | undefined;
   Settings: undefined;
   Subscription: undefined;
   Support: undefined;
@@ -97,6 +97,7 @@ export type MoreStackParamList = {
   CashBook: undefined;
   Expenses: undefined;
   AddExpense: undefined;
+  MoveMoney: undefined;
   Ledgers: { party: LedgerParty };
   LedgerDetail: { party: LedgerParty; partyId: string };
   Returns: undefined;
@@ -123,11 +124,12 @@ export type OrdersStackParamList = {
     | {
         customerId?: string;
         lines?: OrderLine[];
+        quotationId?: string;
       }
     | undefined;
   PickCustomer: { for?: 'quotation' } | undefined;
   PickDesigns: { lines: OrderLine[]; for?: 'quotation' };
-  AddCustomer: undefined;
+  AddCustomer: { customerId?: string } | undefined;
 };
 
 export type InventoryStackParamList = {

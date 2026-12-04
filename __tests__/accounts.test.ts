@@ -9,6 +9,7 @@ import {
   overview,
   validateExpense,
   validateKarigarPayment,
+  validateMove,
   withRunningBalance,
 } from '../src/accounts/accounts';
 import type { Expense, KarigarPayment } from '../src/accounts/types';
@@ -236,5 +237,60 @@ describe('formatMoney', () => {
     expect(formatMoney(12.5)).toBe('₹12.50');
     expect(formatMoney(-179.5)).toBe('-₹179.50');
     expect(formatMoney(0)).toBe('₹0');
+  });
+});
+
+describe('moving money', () => {
+  const move = (m: Partial<import('../src/accounts/types').MoneyMove>) => ({
+    id: 'mv1',
+    kind: 'transfer' as const,
+    from: 'cash' as const,
+    to: 'bank' as const,
+    amount: 500,
+    note: '',
+    at: 1,
+    ...m,
+  });
+
+  it('takes a transfer out of one account and into the other', () => {
+    const entries = cashBook([], [], [], [], [], [move({})]);
+    expect(balances(entries)).toMatchObject({
+      cash: -500,
+      bank: 500,
+      total: 0,
+    });
+  });
+
+  it('adds an opening balance to its account', () => {
+    const entries = cashBook(
+      [],
+      [],
+      [],
+      [],
+      [],
+      [move({ kind: 'opening', from: undefined, to: 'cash', amount: 1200 })],
+    );
+    expect(balances(entries)).toMatchObject({ cash: 1200, bank: 0 });
+  });
+
+  it('rejects a transfer above the balance or to the same account', () => {
+    const input = {
+      kind: 'transfer' as const,
+      from: 'cash' as const,
+      to: 'bank' as const,
+      amount: 900,
+      note: '',
+    };
+    expect(validateMove(input, 500).amount).toBeDefined();
+    expect(
+      validateMove({ ...input, amount: 100, to: 'cash' }, 500).account,
+    ).toBeDefined();
+    expect(validateMove({ ...input, amount: 100 }, 500)).toEqual({});
+  });
+
+  it('does not limit an opening balance by what is held', () => {
+    expect(
+      validateMove({ kind: 'opening', to: 'bank', amount: 5000, note: '' }, 0),
+    ).toEqual({});
   });
 });

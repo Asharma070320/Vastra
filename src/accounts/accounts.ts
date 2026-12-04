@@ -10,7 +10,9 @@ import type {
   Account,
   Expense,
   KarigarPayment,
+  MoneyMove,
   NewExpense,
+  NewMoneyMove,
   NewKarigarPayment,
   NewSupplierPayment,
   SupplierPayment,
@@ -56,6 +58,7 @@ export function cashBook(
   expenses: readonly Expense[],
   karigarPayments: readonly KarigarPayment[],
   supplierPayments: readonly SupplierPayment[] = [],
+  moves: readonly MoneyMove[] = [],
 ): BookEntry[] {
   const entries: BookEntry[] = [];
   for (const payment of payments) {
@@ -102,6 +105,38 @@ export function cashBook(
       amount: -pay.amount,
     });
   }
+  for (const move of moves) {
+    if (move.kind === 'opening') {
+      entries.push({
+        id: move.id,
+        at: move.at,
+        title: 'Opening balance',
+        subtitle: move.note,
+        account: move.to,
+        amount: move.amount,
+      });
+      continue;
+    }
+    const from = move.from ?? 'cash';
+    entries.push(
+      {
+        id: `${move.id}:out`,
+        at: move.at,
+        title: `Transfer to ${ACCOUNT_LABEL[move.to]}`,
+        subtitle: move.note,
+        account: from,
+        amount: -move.amount,
+      },
+      {
+        id: `${move.id}:in`,
+        at: move.at,
+        title: `Transfer from ${ACCOUNT_LABEL[from]}`,
+        subtitle: move.note,
+        account: move.to,
+        amount: move.amount,
+      },
+    );
+  }
   return entries.sort((a, b) => b.at - a.at);
 }
 
@@ -125,6 +160,26 @@ export function validateExpense(input: NewExpense): MoneyErrors {
   }
   if (!input.category.trim()) {
     errors.category = 'Choose a category';
+  }
+  return errors;
+}
+
+/** `available` is what the source account holds now; transfers cannot exceed it. */
+export function validateMove(
+  input: NewMoneyMove,
+  available: number,
+): MoneyErrors & { account?: string } {
+  const errors: MoneyErrors & { account?: string } = {};
+  if (!(input.amount > 0)) {
+    errors.amount = 'Enter the amount';
+  } else if (
+    input.kind === 'transfer' &&
+    round2(input.amount) > round2(available)
+  ) {
+    errors.amount = 'More than the source account holds';
+  }
+  if (input.kind === 'transfer' && input.from === input.to) {
+    errors.account = 'Choose two different accounts';
   }
   return errors;
 }

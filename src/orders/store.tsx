@@ -19,6 +19,7 @@ type OrdersState = {
   customers: Customer[];
   orders: Order[];
   addCustomer: (customer: NewCustomer) => Promise<Customer>;
+  updateCustomer: (id: string, changes: NewCustomer) => Promise<void>;
   createOrder: (order: NewOrder) => Promise<Order>;
   runAction: (orderId: string, action: OrderAction) => Promise<void>;
   setFulfilment: (
@@ -49,6 +50,16 @@ export function OrdersProvider({ children }: { children: React.ReactNode }) {
       await updateCustomers(current => [customer, ...current]);
       return customer;
     },
+    [updateCustomers],
+  );
+
+  const updateCustomer = useCallback(
+    (id: string, changes: NewCustomer) =>
+      updateCustomers(current =>
+        current.map(c =>
+          c.id === id ? { ...c, ...changes, name: changes.name.trim() } : c,
+        ),
+      ),
     [updateCustomers],
   );
 
@@ -102,6 +113,7 @@ export function OrdersProvider({ children }: { children: React.ReactNode }) {
       customers: customerList.items,
       orders: orderList.items,
       addCustomer,
+      updateCustomer,
       createOrder,
       runAction,
       setFulfilment,
@@ -112,6 +124,7 @@ export function OrdersProvider({ children }: { children: React.ReactNode }) {
       orderList.ready,
       orderList.items,
       addCustomer,
+      updateCustomer,
       createOrder,
       runAction,
       setFulfilment,

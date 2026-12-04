@@ -12,6 +12,7 @@ import { useOrders } from '../../orders/store';
 import { orderTotals } from '../../orders/totals';
 import {
   QuotationErrors,
+  formFrom,
   QuotationForm,
   toNewQuotation,
   validateQuotation,
@@ -33,20 +34,28 @@ const addDays = (days: number) => {
 
 export default function NewQuotationScreen({ navigation, route }: Props) {
   const { customers } = useOrders();
-  const { createQuotation } = useQuotations();
+  const { quotations, createQuotation, updateQuotation } = useQuotations();
+  const existing = quotations.find(q => q.id === route.params?.quotationId);
   const { settings } = useSettings();
-  const [form, setForm] = useState<QuotationForm>(() => ({
-    customer: null,
-    lines: [],
-    discount: '',
-    gst: String(settings.defaultGst),
-    validText: addDays(15),
-    notes: '',
-  }));
+  const [form, setForm] = useState<QuotationForm>(() =>
+    existing
+      ? formFrom(
+          existing,
+          customers.find(c => c.id === existing.customerId) ?? null,
+        )
+      : {
+          customer: null,
+          lines: [],
+          discount: '',
+          gst: String(settings.defaultGst),
+          validText: addDays(15),
+          notes: '',
+        },
+  );
   const [errors, setErrors] = useState<QuotationErrors>({});
 
   const allowLeaving = useDiscardGuard(
-    form.customer !== null || form.lines.length > 0,
+    !existing && (form.customer !== null || form.lines.length > 0),
     'Discard quotation?',
   );
   const { saving, save: saveAndLeave } = useSaveAndLeave(allowLeaving);
@@ -92,12 +101,18 @@ export default function NewQuotationScreen({ navigation, route }: Props) {
       setErrors(found);
       return;
     }
-    saveAndLeave(() => createQuotation(toNewQuotation(form, today)));
+    const input = toNewQuotation(form, today);
+    saveAndLeave(() =>
+      existing ? updateQuotation(existing.id, input) : createQuotation(input),
+    );
   };
 
   return (
     <View style={styles.screen}>
-      <AppBar title="New Quotation" onBack={() => navigation.goBack()} />
+      <AppBar
+        title={existing ? 'Edit Quotation' : 'New Quotation'}
+        onBack={() => navigation.goBack()}
+      />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
@@ -196,7 +211,9 @@ export default function NewQuotationScreen({ navigation, route }: Props) {
         </Card>
       </ScrollView>
       <BottomButton
-        label={saving ? 'SAVING...' : 'SAVE QUOTATION'}
+        label={
+          saving ? 'SAVING...' : existing ? 'SAVE CHANGES' : 'SAVE QUOTATION'
+        }
         onPress={save}
         disabled={saving}
       />

@@ -1,6 +1,8 @@
 import {
   availableActions,
   canConvert,
+  canEdit,
+  formFrom,
   isExpired,
   nextQuotationNumber,
   quotationTotal,
@@ -78,5 +80,30 @@ describe('quotations', () => {
       'lines',
       'validUntil',
     ]);
+  });
+});
+
+describe('editing a quotation', () => {
+  it('allows it only before an answer', () => {
+    expect(canEdit(q({ status: 'draft' }))).toBe(true);
+    expect(canEdit(q({ status: 'sent' }))).toBe(true);
+    expect(canEdit(q({ status: 'accepted' }))).toBe(false);
+    expect(canEdit(q({ status: 'rejected' }))).toBe(false);
+    expect(canEdit(q({ status: 'converted' }))).toBe(false);
+  });
+
+  it('fills the form from the saved quotation', () => {
+    const form = formFrom(q({ discountPercent: 10, notes: 'Rush' }), null);
+    expect(form).toMatchObject({
+      discount: '10',
+      gst: '5',
+      validText: '20/12/2026',
+      notes: 'Rush',
+    });
+    expect(form.lines).toHaveLength(1);
+  });
+
+  it('shows no discount as empty', () => {
+    expect(formFrom(q(), null).discount).toBe('');
   });
 });

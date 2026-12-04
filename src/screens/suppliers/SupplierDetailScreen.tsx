@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import AppBar from '../../components/AppBar';
+import AppBarAction from '../../components/AppBarAction';
 import ContactCard from '../../components/ContactCard';
 import { Card } from '../../components/FormBits';
 import type { MoreStackParamList } from '../../navigation/types';
@@ -31,7 +32,18 @@ export default function SupplierDetailScreen({ navigation, route }: Props) {
 
   return (
     <View style={styles.screen}>
-      <AppBar title={supplier.name} onBack={() => navigation.goBack()} />
+      <AppBar
+        title={supplier.name}
+        onBack={() => navigation.goBack()}
+        right={
+          <AppBarAction
+            label="EDIT"
+            onPress={() =>
+              navigation.navigate('AddSupplier', { supplierId: supplier.id })
+            }
+          />
+        }
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <ContactCard contact={supplier} />
         <Card style={styles.card}>

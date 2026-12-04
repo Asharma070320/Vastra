@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Keyboard,
   Pressable,
@@ -21,11 +21,15 @@ import type { MoreStackParamList } from '../../navigation/types';
 import { useOrders } from '../../orders/store';
 import { useProduction } from '../../production/store';
 import { usePurchases } from '../../purchase/store';
+import { addRecent, normalizeRecent } from '../../search/recent';
 import { groupResults, MIN_QUERY, searchAll } from '../../search/search';
 import type { SearchResult } from '../../search/search';
 import { useSuppliers } from '../../suppliers/store';
 import { colors } from '../../theme';
+import { readJson, writeJson } from '../../utils/storage';
 import { openResult } from './openResult';
+
+const RECENT_KEY = 'vastra.search.recent.v1';
 
 type Props = NativeStackScreenProps<MoreStackParamList, 'Search'>;
 
@@ -39,6 +43,18 @@ export default function SearchScreen({ navigation }: Props) {
   const { invoices } = useInvoices();
   const { jobs, karigars } = useProduction();
   const [query, setQuery] = useState('');
+  const [recent, setRecent] = useState<string[]>([]);
+
+  useEffect(() => {
+    readJson<unknown>(RECENT_KEY, []).then(saved =>
+      setRecent(normalizeRecent(saved)),
+    );
+  }, []);
+
+  const remember = (next: string[]) => {
+    setRecent(next);
+    writeJson(RECENT_KEY, next).catch(() => {});
+  };
 
   const typed = query.trim().length;
   const sections = useMemo(
@@ -76,6 +92,7 @@ export default function SearchScreen({ navigation }: Props) {
 
   const open = (item: SearchResult) => {
     Keyboard.dismiss();
+    remember(addRecent(recent, query));
     openResult(tabs, item.target);
   };
 
@@ -145,7 +162,32 @@ export default function SearchScreen({ navigation }: Props) {
             <Icon name="chevron-right" size={20} color={colors.muted} />
           </Pressable>
         )}
-        ListEmptyComponent={<Text style={styles.empty}>{hint}</Text>}
+        ListEmptyComponent={
+          <View>
+            {typed < MIN_QUERY && recent.length > 0 ? (
+              <View style={styles.recent}>
+                <View style={styles.recentHead}>
+                  <Text style={styles.recentTitle}>Recent searches</Text>
+                  <Pressable hitSlop={10} onPress={() => remember([])}>
+                    <Text style={styles.clear}>CLEAR</Text>
+                  </Pressable>
+                </View>
+                <View style={styles.recentChips}>
+                  {recent.map(term => (
+                    <Pressable
+                      key={term}
+                      style={styles.recentChip}
+                      onPress={() => setQuery(term)}
+                    >
+                      <Text style={styles.recentText}>{term}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            ) : null}
+            <Text style={styles.empty}>{hint}</Text>
+          </View>
+        }
         contentContainerStyle={styles.list}
       />
     </ScreenSheet>
@@ -193,6 +235,21 @@ const styles = StyleSheet.create({
   text: { flex: 1, paddingVertical: 8 },
   title: { fontSize: 16, fontWeight: '700', color: colors.text },
   subtitle: { fontSize: 13, color: colors.muted, marginTop: 2 },
+  recent: { padding: 16, gap: 10 },
+  recentHead: { flexDirection: 'row', justifyContent: 'space-between' },
+  recentTitle: { fontSize: 12, fontWeight: '800', color: colors.muted },
+  clear: { fontSize: 12, fontWeight: '800', color: colors.primary },
+  recentChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  recentChip: {
+    paddingHorizontal: 14,
+    height: 34,
+    borderRadius: 17,
+    justifyContent: 'center',
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  recentText: { fontSize: 14, color: colors.text, fontWeight: '600' },
   empty: {
     textAlign: 'center',
     color: colors.muted,

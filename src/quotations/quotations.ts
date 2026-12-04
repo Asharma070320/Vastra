@@ -110,6 +110,25 @@ export function toNewQuotation(form: QuotationForm, today: Date): NewQuotation {
   };
 }
 
+/** Only an offer that has not been answered can be changed. */
+export const canEdit = (q: Pick<Quotation, 'status'>): boolean =>
+  q.status === 'draft' || q.status === 'sent';
+
+/** The form filled in from a saved quotation, for editing. */
+export function formFrom(
+  q: Quotation,
+  customer: Customer | null,
+): QuotationForm {
+  return {
+    customer,
+    lines: q.lines,
+    discount: q.discountPercent ? String(q.discountPercent) : '',
+    gst: String(q.gstPercent),
+    validText: formatDisplayDate(q.validUntil),
+    notes: q.notes,
+  };
+}
+
 /** The order a quotation turns into, at the quoted prices. */
 export const toNewOrder = (q: Quotation): NewOrder => ({
   customerId: q.customerId,
