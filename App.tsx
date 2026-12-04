@@ -1,6 +1,7 @@
 import { ActivityIndicator, StatusBar, StyleSheet, View } from 'react-native';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import SystemInsetsFrame from './src/components/SystemInsetsFrame';
 import { LanguageProvider } from './src/i18n/store';
 import { AuthProvider, useAuth } from './src/auth/AuthContext';
 import { AccountsProvider } from './src/accounts/store';
@@ -117,7 +118,9 @@ function App() {
     <SafeAreaProvider>
       <LanguageProvider>
         <AuthProvider>
-          <Gate />
+          <SystemInsetsFrame>
+            <Gate />
+          </SystemInsetsFrame>
         </AuthProvider>
       </LanguageProvider>
     </SafeAreaProvider>

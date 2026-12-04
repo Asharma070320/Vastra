@@ -63,6 +63,7 @@ export default function RootTabs() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: visibleTabBar,
+        tabBarHideOnKeyboard: true,
         tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
         tabBarIcon: tabIcon(route.name),
       })}

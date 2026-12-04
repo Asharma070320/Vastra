@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Alert,
-  KeyboardAvoidingView,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -9,7 +8,6 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import AppBar from '../../components/AppBar';
 import { Card } from '../../components/FormBits';
@@ -29,7 +27,6 @@ const fail = () =>
   Alert.alert('Could not update', 'Something went wrong. Please try again.');
 
 export default function TicketDetailScreen({ navigation, route }: Props) {
-  const insets = useSafeAreaInsets();
   const { tickets, reply, setStatus } = useSupport();
   const ticket = tickets.find(t => t.id === route.params.ticketId);
   const [text, setText] = useState('');
@@ -80,7 +77,7 @@ export default function TicketDetailScreen({ navigation, route }: Props) {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior="padding">
+    <View style={styles.screen}>
       <AppBar title={ticket.number} onBack={() => navigation.goBack()} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
@@ -119,7 +116,7 @@ export default function TicketDetailScreen({ navigation, route }: Props) {
         </Text>
       </ScrollView>
 
-      <View style={[styles.composer, { paddingBottom: 12 + insets.bottom }]}>
+      <View style={styles.composer}>
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {attachment ? (
           <AttachmentChip
@@ -159,7 +156,7 @@ export default function TicketDetailScreen({ navigation, route }: Props) {
           </Pressable>
         </View>
       </View>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
