@@ -3,6 +3,9 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AddCustomerScreen from '../screens/customers/AddCustomerScreen';
 import CustomerDetailScreen from '../screens/customers/CustomerDetailScreen';
 import CustomersScreen from '../screens/customers/CustomersScreen';
+import AddSupplierScreen from '../screens/suppliers/AddSupplierScreen';
+import SupplierDetailScreen from '../screens/suppliers/SupplierDetailScreen';
+import SuppliersScreen from '../screens/suppliers/SuppliersScreen';
 import ModuleScreen from '../screens/more/ModuleScreen';
 import MoreScreen from '../screens/more/MoreScreen';
 import ConfirmDeliveryScreen from '../screens/packing/ConfirmDeliveryScreen';
@@ -48,6 +51,9 @@ export default function MoreStack() {
       <Stack.Screen name="Customers" component={CustomersScreen} />
       <Stack.Screen name="CustomerDetail" component={CustomerDetailScreen} />
       <Stack.Screen name="AddCustomer" component={AddCustomerScreen} />
+      <Stack.Screen name="Suppliers" component={SuppliersScreen} />
+      <Stack.Screen name="SupplierDetail" component={SupplierDetailScreen} />
+      <Stack.Screen name="AddSupplier" component={AddSupplierScreen} />
       <Stack.Screen name="JobSlips" component={JobSlipsScreen} />
       <Stack.Screen name="JobDetail" component={JobDetailScreen} />
       <Stack.Screen name="NewJob" component={NewJobScreen} />

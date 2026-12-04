@@ -22,6 +22,8 @@ export default function MoreScreen({ navigation }: Props) {
     switch (item.key) {
       case 'customers':
         return navigation.navigate('Customers');
+      case 'suppliers':
+        return navigation.navigate('Suppliers');
       case 'production':
         return navigation.navigate('JobSlips');
       case 'karigars':

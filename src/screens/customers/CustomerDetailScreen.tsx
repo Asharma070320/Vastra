@@ -1,14 +1,8 @@
 import React from 'react';
-import {
-  Linking,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import AppBar from '../../components/AppBar';
+import ContactCard from '../../components/ContactCard';
 import { Card } from '../../components/FormBits';
 import StatusBadge from '../../components/StatusBadge';
 import type { MoreStackParamList } from '../../navigation/types';
@@ -20,15 +14,6 @@ import { formatCompactRupees } from '../../utils/format';
 import { STATUS_TONE } from '../orders/statusTone';
 
 type Props = NativeStackScreenProps<MoreStackParamList, 'CustomerDetail'>;
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.row}>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={styles.value}>{value || '-'}</Text>
-    </View>
-  );
-}
 
 export default function CustomerDetailScreen({ navigation, route }: Props) {
   const { customers, orders } = useOrders();
@@ -47,30 +32,7 @@ export default function CustomerDetailScreen({ navigation, route }: Props) {
     <View style={styles.screen}>
       <AppBar title={customer.name} onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.content}>
-        <Card style={styles.card}>
-          <Row label="Mobile" value={customer.phone} />
-          <Row label="City" value={customer.city} />
-          <Row label="GSTIN" value={customer.gstin} />
-          <Row label="Address" value={customer.address} />
-          {customer.phone ? (
-            <View style={styles.actions}>
-              <Pressable
-                style={styles.action}
-                onPress={() => Linking.openURL(`tel:${customer.phone}`)}
-              >
-                <Text style={styles.actionText}>CALL</Text>
-              </Pressable>
-              <Pressable
-                style={styles.action}
-                onPress={() =>
-                  Linking.openURL(`https://wa.me/91${customer.phone}`)
-                }
-              >
-                <Text style={styles.actionText}>WHATSAPP</Text>
-              </Pressable>
-            </View>
-          ) : null}
-        </Card>
+        <ContactCard contact={customer} />
 
         <Card style={styles.card}>
           <Text style={styles.heading}>Orders ({history.length})</Text>
@@ -108,20 +70,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
   content: { padding: 16, gap: 12 },
   card: { borderRadius: 12, padding: 16 },
-  row: { marginBottom: 12 },
-  label: { fontSize: 12, color: colors.muted },
-  value: { marginTop: 2, fontSize: 15, color: colors.text, fontWeight: '600' },
-  actions: { flexDirection: 'row', gap: 10, marginTop: 4 },
-  action: {
-    flex: 1,
-    height: 42,
-    borderRadius: 8,
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  actionText: { color: colors.primary, fontWeight: '800', fontSize: 13 },
   heading: { fontSize: 16, fontWeight: '800', color: colors.text },
   none: { marginTop: 8, color: colors.muted },
   order: {

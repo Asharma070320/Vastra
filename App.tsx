@@ -7,6 +7,7 @@ import { CatalogProvider } from './src/catalog/store';
 import { InventoryProvider } from './src/inventory/store';
 import { InvoicesProvider } from './src/invoices/store';
 import { PackingProvider } from './src/packing/store';
+import { SuppliersProvider } from './src/suppliers/store';
 import { ProductionProvider } from './src/production/store';
 import RootTabs from './src/navigation/RootTabs';
 import { OrdersProvider } from './src/orders/store';
@@ -62,9 +63,11 @@ function Screens({ stage }: { stage: ReturnType<typeof useAuth>['stage'] }) {
                 <PackingProvider>
                   <InvoicesProvider>
                     <AccountsProvider>
-                      <NavigationContainer theme={navTheme}>
-                        <RootTabs />
-                      </NavigationContainer>
+                      <SuppliersProvider>
+                        <NavigationContainer theme={navTheme}>
+                          <RootTabs />
+                        </NavigationContainer>
+                      </SuppliersProvider>
                     </AccountsProvider>
                   </InvoicesProvider>
                 </PackingProvider>
