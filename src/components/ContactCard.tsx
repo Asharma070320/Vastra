@@ -20,13 +20,24 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 /** Contact details of a customer or supplier, with call and WhatsApp. */
-export default function ContactCard({ contact }: { contact: Contact }) {
+export default function ContactCard({
+  contact,
+  only,
+}: {
+  contact: Contact;
+  /** Show just the mobile number, for people with no city, GSTIN or address. */
+  only?: 'phone';
+}) {
   return (
     <Card style={styles.card}>
       <Row label="Mobile" value={contact.phone} />
-      <Row label="City" value={contact.city} />
-      <Row label="GSTIN" value={contact.gstin} />
-      <Row label="Address" value={contact.address} />
+      {only === 'phone' ? null : (
+        <>
+          <Row label="City" value={contact.city} />
+          <Row label="GSTIN" value={contact.gstin} />
+          <Row label="Address" value={contact.address} />
+        </>
+      )}
       {contact.phone ? (
         <View style={styles.actions}>
           <Pressable

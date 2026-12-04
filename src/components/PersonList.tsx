@@ -19,7 +19,8 @@ type Props = {
   noun: string;
   searchPlaceholder: string;
   onSelect: (id: string) => void;
-  onAdd: () => void;
+  /** Leave out when this user may not add people. */
+  onAdd?: () => void;
 };
 
 const itemText = (item: PersonItem) => [item.name, item.sub];
@@ -70,7 +71,9 @@ export default function PersonList({
           </Pressable>
         )}
       />
-      <Fab label={`ADD ${noun.toUpperCase()}`} onPress={onAdd} />
+      {onAdd ? (
+        <Fab label={`ADD ${noun.toUpperCase()}`} onPress={onAdd} />
+      ) : null}
     </ScreenSheet>
   );
 }
