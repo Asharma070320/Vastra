@@ -5,6 +5,15 @@ import CustomerDetailScreen from '../screens/customers/CustomerDetailScreen';
 import CustomersScreen from '../screens/customers/CustomersScreen';
 import ModuleScreen from '../screens/more/ModuleScreen';
 import MoreScreen from '../screens/more/MoreScreen';
+import AddKarigarScreen from '../screens/production/AddKarigarScreen';
+import AddProgressScreen from '../screens/production/AddProgressScreen';
+import JobDetailScreen from '../screens/production/JobDetailScreen';
+import JobSlipsScreen from '../screens/production/JobSlipsScreen';
+import KarigarDetailScreen from '../screens/production/KarigarDetailScreen';
+import KarigarsScreen from '../screens/production/KarigarsScreen';
+import NewJobScreen from '../screens/production/NewJobScreen';
+import PickJobDesignScreen from '../screens/production/PickJobDesignScreen';
+import PickKarigarScreen from '../screens/production/PickKarigarScreen';
 import type { MoreStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<MoreStackParamList>();
@@ -17,6 +26,15 @@ export default function MoreStack() {
       <Stack.Screen name="Customers" component={CustomersScreen} />
       <Stack.Screen name="CustomerDetail" component={CustomerDetailScreen} />
       <Stack.Screen name="AddCustomer" component={AddCustomerScreen} />
+      <Stack.Screen name="JobSlips" component={JobSlipsScreen} />
+      <Stack.Screen name="JobDetail" component={JobDetailScreen} />
+      <Stack.Screen name="NewJob" component={NewJobScreen} />
+      <Stack.Screen name="PickJobDesign" component={PickJobDesignScreen} />
+      <Stack.Screen name="PickKarigar" component={PickKarigarScreen} />
+      <Stack.Screen name="AddProgress" component={AddProgressScreen} />
+      <Stack.Screen name="Karigars" component={KarigarsScreen} />
+      <Stack.Screen name="KarigarDetail" component={KarigarDetailScreen} />
+      <Stack.Screen name="AddKarigar" component={AddKarigarScreen} />
     </Stack.Navigator>
   );
 }

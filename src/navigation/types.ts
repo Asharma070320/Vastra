@@ -21,6 +21,21 @@ export type MoreStackParamList = {
   Customers: undefined;
   CustomerDetail: { customerId: string };
   AddCustomer: undefined;
+  JobSlips: undefined;
+  JobDetail: { jobId: string };
+  NewJob:
+    | {
+        // Values handed back from the picker pages (merged into the form).
+        designId?: string;
+        karigarId?: string;
+      }
+    | undefined;
+  PickJobDesign: undefined;
+  PickKarigar: undefined;
+  AddProgress: { jobId: string };
+  Karigars: undefined;
+  KarigarDetail: { karigarId: string };
+  AddKarigar: undefined;
 };
 
 export type OrdersStackParamList = {
