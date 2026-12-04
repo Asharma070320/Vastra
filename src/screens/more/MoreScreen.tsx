@@ -42,6 +42,8 @@ export default function MoreScreen({ navigation }: Props) {
         return navigation.navigate('Settings');
       case 'subscription':
         return navigation.navigate('Subscription');
+      case 'support':
+        return navigation.navigate('Support');
       case 'employees':
         return navigation.navigate('Employees');
       case 'reports':

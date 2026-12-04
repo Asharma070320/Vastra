@@ -31,6 +31,10 @@ export type MoreStackParamList = {
   AddSupplier: undefined;
   Settings: undefined;
   Subscription: undefined;
+  Support: undefined;
+  Tickets: undefined;
+  NewTicket: undefined;
+  TicketDetail: { ticketId: string };
   BusinessDefaults: undefined;
   ChangeMpin: undefined;
   Employees: undefined;

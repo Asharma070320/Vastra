@@ -9,6 +9,10 @@ import EmployeesScreen from '../screens/employees/EmployeesScreen';
 import BusinessDefaultsScreen from '../screens/settings/BusinessDefaultsScreen';
 import ChangeMpinScreen from '../screens/settings/ChangeMpinScreen';
 import SettingsScreen from '../screens/settings/SettingsScreen';
+import NewTicketScreen from '../screens/support/NewTicketScreen';
+import SupportScreen from '../screens/support/SupportScreen';
+import TicketDetailScreen from '../screens/support/TicketDetailScreen';
+import TicketsScreen from '../screens/support/TicketsScreen';
 import SubscriptionScreen from '../screens/subscription/SubscriptionScreen';
 import NewPurchaseScreen from '../screens/purchase/NewPurchaseScreen';
 import PickPurchaseSupplierScreen from '../screens/purchase/PickPurchaseSupplierScreen';
@@ -73,6 +77,10 @@ export default function MoreStack() {
       />
       <Stack.Screen name="ChangeMpin" component={ChangeMpinScreen} />
       <Stack.Screen name="Subscription" component={SubscriptionScreen} />
+      <Stack.Screen name="Support" component={SupportScreen} />
+      <Stack.Screen name="Tickets" component={TicketsScreen} />
+      <Stack.Screen name="NewTicket" component={NewTicketScreen} />
+      <Stack.Screen name="TicketDetail" component={TicketDetailScreen} />
       <Stack.Screen name="Employees" component={EmployeesScreen} />
       <Stack.Screen name="EmployeeDetail" component={EmployeeDetailScreen} />
       <Stack.Screen name="AddEmployee" component={AddEmployeeScreen} />
