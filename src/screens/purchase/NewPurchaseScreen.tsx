@@ -19,6 +19,7 @@ import {
   validatePurchase,
 } from '../../purchase/purchaseForm';
 import { usePurchases } from '../../purchase/store';
+import { useSettings } from '../../settings/store';
 import { useSuppliers } from '../../suppliers/store';
 import { colors } from '../../theme';
 import { formatCompactRupees, formatRupees } from '../../utils/format';
@@ -29,7 +30,11 @@ type Props = NativeStackScreenProps<MoreStackParamList, 'NewPurchase'>;
 export default function NewPurchaseScreen({ navigation, route }: Props) {
   const { suppliers } = useSuppliers();
   const { createPurchase } = usePurchases();
-  const [form, setForm] = useState<PurchaseForm>(EMPTY_PURCHASE_FORM);
+  const { settings } = useSettings();
+  const [form, setForm] = useState<PurchaseForm>(() => ({
+    ...EMPTY_PURCHASE_FORM,
+    gst: String(settings.defaultGst),
+  }));
   const [errors, setErrors] = useState<PurchaseFormErrors>({});
   const [item, setItem] = useState({ name: '', qty: '', rate: '' });
   const [itemError, setItemError] = useState<string | null>(null);

@@ -15,6 +15,7 @@ import {
   validateOrder,
 } from '../../orders/orderForm';
 import { useOrders } from '../../orders/store';
+import { useSettings } from '../../settings/store';
 import { orderTotals } from '../../orders/totals';
 import { colors } from '../../theme';
 import { formatCompactRupees } from '../../utils/format';
@@ -25,7 +26,11 @@ type Props = NativeStackScreenProps<OrdersStackParamList, 'NewOrder'>;
 
 export default function NewOrderScreen({ navigation, route }: Props) {
   const { customers, createOrder } = useOrders();
-  const [form, setForm] = useState<OrderForm>(EMPTY_ORDER_FORM);
+  const { settings } = useSettings();
+  const [form, setForm] = useState<OrderForm>(() => ({
+    ...EMPTY_ORDER_FORM,
+    gst: String(settings.defaultGst),
+  }));
   const [errors, setErrors] = useState<OrderFormErrors>({});
 
   const dirty =

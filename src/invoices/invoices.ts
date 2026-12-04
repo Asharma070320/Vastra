@@ -12,9 +12,6 @@ import type {
   PaymentStatus,
 } from './types';
 
-/** Days a customer has to pay unless another date is chosen. */
-export const CREDIT_DAYS = 30;
-
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
 /** "2026-12-04" plus 30 days -> "2027-01-03". */

@@ -1,0 +1,105 @@
+import React from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useAuth } from '../../auth/AuthContext';
+import AppBar from '../../components/AppBar';
+import { Card } from '../../components/FormBits';
+import Icon from '../../components/Icon';
+import ScreenSheet from '../../components/ScreenSheet';
+import { brand } from '../../brand';
+import { ROLE_LABEL } from '../../config/roles';
+import { useWorkspace } from '../../hooks/useWorkspace';
+import type { MoreStackParamList } from '../../navigation/types';
+import { useSettings } from '../../settings/store';
+import { colors } from '../../theme';
+import pkg from '../../../package.json';
+
+type Props = NativeStackScreenProps<MoreStackParamList, 'Settings'>;
+
+function Info({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.info}>
+      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.value}>{value || '-'}</Text>
+    </View>
+  );
+}
+
+function NavItem({
+  title,
+  hint,
+  onPress,
+}: {
+  title: string;
+  hint: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable style={styles.nav} onPress={onPress}>
+      <View style={styles.navText}>
+        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.hint}>{hint}</Text>
+      </View>
+      <Icon name="chevron-right" size={20} color={colors.muted} />
+    </Pressable>
+  );
+}
+
+export default function SettingsScreen({ navigation }: Props) {
+  const { phone } = useAuth();
+  const { name, branch, role, can } = useWorkspace();
+  const { settings } = useSettings();
+
+  return (
+    <ScreenSheet
+      header={<AppBar title="Settings" onBack={() => navigation.goBack()} />}
+    >
+      <ScrollView contentContainerStyle={styles.content}>
+        <Card style={styles.card}>
+          <Info label="Business" value={name} />
+          <Info label="Branch" value={branch} />
+          <Info label="Your role" value={ROLE_LABEL[role]} />
+          <Info label="Signed in as" value={phone ? `+91 ${phone}` : ''} />
+        </Card>
+
+        {can('settings.manage') ? (
+          <NavItem
+            title="Business defaults"
+            hint={`GST ${settings.defaultGst}% · ${settings.creditDays} days credit`}
+            onPress={() => navigation.navigate('BusinessDefaults')}
+          />
+        ) : null}
+        <NavItem
+          title="Change MPIN"
+          hint="Use a new 6-digit code to unlock the app"
+          onPress={() => navigation.navigate('ChangeMpin')}
+        />
+
+        <Card style={styles.card}>
+          <Info label="App" value={`${brand.name} ${brand.byline}`} />
+          <Info label="Version" value={pkg.version} />
+        </Card>
+      </ScrollView>
+    </ScreenSheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { padding: 16, gap: 12, paddingBottom: 32 },
+  card: { borderRadius: 12, padding: 16, marginTop: 0 },
+  info: { marginBottom: 12 },
+  label: { fontSize: 12, color: colors.muted },
+  value: { marginTop: 2, fontSize: 15, fontWeight: '600', color: colors.text },
+  nav: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.card,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 16,
+  },
+  navText: { flex: 1 },
+  title: { fontSize: 16, fontWeight: '700', color: colors.text },
+  hint: { marginTop: 2, fontSize: 13, color: colors.muted },
+});

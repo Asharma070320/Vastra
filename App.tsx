@@ -9,6 +9,7 @@ import { InventoryProvider } from './src/inventory/store';
 import { InvoicesProvider } from './src/invoices/store';
 import { PackingProvider } from './src/packing/store';
 import { PurchaseProvider } from './src/purchase/store';
+import { SettingsProvider } from './src/settings/store';
 import { SuppliersProvider } from './src/suppliers/store';
 import { ProductionProvider } from './src/production/store';
 import RootTabs from './src/navigation/RootTabs';
@@ -58,29 +59,31 @@ function Screens({ stage }: { stage: ReturnType<typeof useAuth>['stage'] }) {
       return <UnlockScreen />;
     default:
       return (
-        <CatalogProvider>
-          <OrdersProvider>
-            <InventoryProvider>
-              <ProductionProvider>
-                <PackingProvider>
-                  <InvoicesProvider>
-                    <AccountsProvider>
-                      <SuppliersProvider>
-                        <PurchaseProvider>
-                          <EmployeesProvider>
-                            <NavigationContainer theme={navTheme}>
-                              <RootTabs />
-                            </NavigationContainer>
-                          </EmployeesProvider>
-                        </PurchaseProvider>
-                      </SuppliersProvider>
-                    </AccountsProvider>
-                  </InvoicesProvider>
-                </PackingProvider>
-              </ProductionProvider>
-            </InventoryProvider>
-          </OrdersProvider>
-        </CatalogProvider>
+        <SettingsProvider>
+          <CatalogProvider>
+            <OrdersProvider>
+              <InventoryProvider>
+                <ProductionProvider>
+                  <PackingProvider>
+                    <InvoicesProvider>
+                      <AccountsProvider>
+                        <SuppliersProvider>
+                          <PurchaseProvider>
+                            <EmployeesProvider>
+                              <NavigationContainer theme={navTheme}>
+                                <RootTabs />
+                              </NavigationContainer>
+                            </EmployeesProvider>
+                          </PurchaseProvider>
+                        </SuppliersProvider>
+                      </AccountsProvider>
+                    </InvoicesProvider>
+                  </PackingProvider>
+                </ProductionProvider>
+              </InventoryProvider>
+            </OrdersProvider>
+          </CatalogProvider>
+        </SettingsProvider>
       );
   }
 }

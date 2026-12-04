@@ -24,6 +24,8 @@ type AuthState = {
   saveMpin: (mpin: string) => Promise<void>;
   unlock: (mpin: string) => Promise<{ ok: boolean; attemptsLeft: number }>;
   backToPhone: () => void;
+  /** Replaces the MPIN. False when `current` is not the saved MPIN. */
+  changeMpin: (current: string, next: string) => Promise<boolean>;
   logout: () => Promise<void>;
 };
 
@@ -99,6 +101,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [logout],
   );
 
+  const changeMpin = useCallback(async (current: string, next: string) => {
+    const saved = await Keychain.getGenericPassword({ service: SERVICE });
+    if (!saved || saved.password !== current) {
+      return false;
+    }
+    await Keychain.setGenericPassword(saved.username, next, {
+      service: SERVICE,
+    });
+    return true;
+  }, []);
+
   const backToPhone = useCallback(() => setStage('phone'), []);
 
   const value = useMemo(
@@ -110,9 +123,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       saveMpin,
       unlock,
       backToPhone,
+      changeMpin,
       logout,
     }),
-    [stage, phone, sendOtp, verifyOtp, saveMpin, unlock, backToPhone, logout],
+    [
+      stage,
+      phone,
+      sendOtp,
+      verifyOtp,
+      saveMpin,
+      unlock,
+      backToPhone,
+      changeMpin,
+      logout,
+    ],
   );
 
   return <AuthContextProvider value={value}>{children}</AuthContextProvider>;

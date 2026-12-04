@@ -8,7 +8,6 @@ import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 import { useSaveAndLeave } from '../../hooks/useSaveAndLeave';
 import {
   addDays,
-  CREDIT_DAYS,
   InvoiceErrors,
   invoiceableLines,
   validateInvoice,
@@ -22,6 +21,7 @@ import {
 } from '../../orders/dates';
 import { useOrders } from '../../orders/store';
 import { lineAmount, orderTotals } from '../../orders/totals';
+import { useSettings } from '../../settings/store';
 import { usePacking } from '../../packing/store';
 import { colors } from '../../theme';
 import { formatCompactRupees } from '../../utils/format';
@@ -30,12 +30,13 @@ import TotalsRows from './TotalsRows';
 type Props = NativeStackScreenProps<MoreStackParamList, 'NewInvoice'>;
 
 export default function NewInvoiceScreen({ navigation, route }: Props) {
+  const { settings } = useSettings();
   const { orders } = useOrders();
   const { packages } = usePacking();
   const { invoices, createInvoice } = useInvoices();
   const [orderId, setOrderId] = useState<string | undefined>();
   const [dueText, setDueText] = useState(() =>
-    formatDisplayDate(addDays(toIsoDate(new Date()), CREDIT_DAYS)),
+    formatDisplayDate(addDays(toIsoDate(new Date()), settings.creditDays)),
   );
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<InvoiceErrors>({});
