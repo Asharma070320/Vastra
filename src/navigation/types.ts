@@ -1,3 +1,4 @@
+import type { ReportKind } from '../reports/types';
 import type { LedgerParty } from '../screens/accounts/partyCopy';
 import type { InvoiceGroup } from '../invoices/invoices';
 import type { DispatchGroup } from '../packing/dispatch';
@@ -64,6 +65,8 @@ export type MoreStackParamList = {
   PickInvoiceOrder: undefined;
   RecordPayment: { invoiceId: string };
   Accounts: undefined;
+  Reports: undefined;
+  Report: { kind: ReportKind };
   CashBook: undefined;
   Expenses: undefined;
   AddExpense: undefined;

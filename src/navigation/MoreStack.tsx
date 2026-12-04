@@ -8,6 +8,8 @@ import MoreScreen from '../screens/more/MoreScreen';
 import ConfirmDeliveryScreen from '../screens/packing/ConfirmDeliveryScreen';
 import DispatchPackageScreen from '../screens/packing/DispatchPackageScreen';
 import NewPackageScreen from '../screens/packing/NewPackageScreen';
+import ReportScreen from '../screens/reports/ReportScreen';
+import ReportsScreen from '../screens/reports/ReportsScreen';
 import AccountsScreen from '../screens/accounts/AccountsScreen';
 import AddExpenseScreen from '../screens/accounts/AddExpenseScreen';
 import CashBookScreen from '../screens/accounts/CashBookScreen';
@@ -58,6 +60,8 @@ export default function MoreStack() {
       <Stack.Screen name="Packages" component={PackagesScreen} />
       <Stack.Screen name="Dispatch" component={DispatchScreen} />
       <Stack.Screen name="Accounts" component={AccountsScreen} />
+      <Stack.Screen name="Reports" component={ReportsScreen} />
+      <Stack.Screen name="Report" component={ReportScreen} />
       <Stack.Screen name="CashBook" component={CashBookScreen} />
       <Stack.Screen name="Expenses" component={ExpensesScreen} />
       <Stack.Screen name="AddExpense" component={AddExpenseScreen} />
