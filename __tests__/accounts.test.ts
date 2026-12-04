@@ -226,7 +226,7 @@ describe('ledgers', () => {
         ],
         [{ id: 'k', name: 'K', increase: 0, decrease: 0, balance: 200 }],
       ),
-    ).toEqual({ receivable: 750, karigarDue: 200 });
+    ).toEqual({ receivable: 750, karigarDue: 200, supplierDue: 0 });
   });
 });
 

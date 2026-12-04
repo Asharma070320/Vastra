@@ -58,6 +58,13 @@ export default function AccountsScreen({ navigation }: Props) {
           <Figure label="Customers owe" value={books.overview.receivable} />
           <Figure label="Owed to karigars" value={books.overview.karigarDue} />
         </View>
+        <View style={styles.figures}>
+          <Figure
+            label="Owed to suppliers"
+            value={books.overview.supplierDue}
+          />
+          <View style={styles.spacer} />
+        </View>
 
         <Row
           title="Cash & bank book"
@@ -75,6 +82,11 @@ export default function AccountsScreen({ navigation }: Props) {
           onPress={() => navigation.navigate('Ledgers', { party: 'karigar' })}
         />
         <Row
+          title="Supplier ledger"
+          hint="Received, paid and balance"
+          onPress={() => navigation.navigate('Ledgers', { party: 'supplier' })}
+        />
+        <Row
           title="Expenses"
           hint="Rent, salary, transport and more"
           onPress={() => navigation.navigate('Expenses')}
@@ -87,6 +99,7 @@ export default function AccountsScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 12, paddingBottom: 32 },
   figures: { flexDirection: 'row', gap: 12 },
+  spacer: { flex: 1 },
   figure: {
     flex: 1,
     backgroundColor: colors.card,

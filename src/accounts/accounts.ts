@@ -1,6 +1,8 @@
 import { balanceOf, invoiceTotals } from '../invoices/invoices';
 import type { Invoice, Payment, PaymentMode } from '../invoices/types';
 import { jobTotals } from '../production/jobs';
+import { receivedValue } from '../purchase/purchase';
+import type { PurchaseOrder } from '../purchase/types';
 import type { JobSlip, Karigar } from '../production/types';
 import type {
   Account,
@@ -8,6 +10,8 @@ import type {
   KarigarPayment,
   NewExpense,
   NewKarigarPayment,
+  NewSupplierPayment,
+  SupplierPayment,
 } from './types';
 
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -49,6 +53,7 @@ export function cashBook(
   payments: readonly Payment[],
   expenses: readonly Expense[],
   karigarPayments: readonly KarigarPayment[],
+  supplierPayments: readonly SupplierPayment[] = [],
 ): BookEntry[] {
   const entries: BookEntry[] = [];
   for (const payment of payments) {
@@ -85,6 +90,16 @@ export function cashBook(
       amount: -pay.amount,
     });
   }
+  for (const pay of supplierPayments) {
+    entries.push({
+      id: pay.id,
+      at: pay.at,
+      title: `Paid ${pay.supplierName}`,
+      subtitle: pay.note,
+      account: pay.account,
+      amount: -pay.amount,
+    });
+  }
   return entries.sort((a, b) => b.at - a.at);
 }
 
@@ -113,6 +128,12 @@ export function validateExpense(input: NewExpense): MoneyErrors {
 }
 
 export function validateKarigarPayment(input: NewKarigarPayment): MoneyErrors {
+  return input.amount > 0 ? {} : { amount: 'Enter the amount' };
+}
+
+export function validateSupplierPayment(
+  input: NewSupplierPayment,
+): MoneyErrors {
   return input.amount > 0 ? {} : { amount: 'Enter the amount' };
 }
 
@@ -274,15 +295,84 @@ export function karigarLedger(
   return withRunningBalance(lines);
 }
 
+/** What each supplier is owed: value of goods received minus what was paid. */
+export function supplierBalances(
+  suppliers: readonly { id: string; name: string }[],
+  purchases: readonly PurchaseOrder[],
+  supplierPayments: readonly SupplierPayment[],
+): PartyBalance[] {
+  return suppliers
+    .map(supplier => {
+      const received = round2(
+        purchases
+          .filter(p => p.supplierId === supplier.id && p.status !== 'cancelled')
+          .reduce((sum, p) => sum + receivedValue(p), 0),
+      );
+      const paid = round2(
+        supplierPayments
+          .filter(p => p.supplierId === supplier.id)
+          .reduce((sum, p) => sum + p.amount, 0),
+      );
+      return {
+        id: supplier.id,
+        name: supplier.name,
+        increase: received,
+        decrease: paid,
+        balance: round2(received - paid),
+      };
+    })
+    .filter(row => row.increase > 0 || row.decrease > 0)
+    .sort((a, b) => b.balance - a.balance);
+}
+
+export function supplierLedger(
+  supplierId: string,
+  purchases: readonly PurchaseOrder[],
+  supplierPayments: readonly SupplierPayment[],
+): LedgerLine[] {
+  const lines: RawLine[] = [];
+  for (const order of purchases) {
+    if (order.supplierId !== supplierId || order.status === 'cancelled') {
+      continue;
+    }
+    const value = receivedValue(order);
+    if (value > 0) {
+      lines.push({
+        id: order.id,
+        at: order.timeline[order.timeline.length - 1]?.at ?? order.createdAt,
+        label: `Goods ${order.number}`,
+        note: 'Received',
+        increase: round2(value),
+        decrease: 0,
+      });
+    }
+  }
+  for (const pay of supplierPayments) {
+    if (pay.supplierId === supplierId) {
+      lines.push({
+        id: pay.id,
+        at: pay.at,
+        label: 'Payment',
+        note: pay.note,
+        increase: 0,
+        decrease: pay.amount,
+      });
+    }
+  }
+  return withRunningBalance(lines);
+}
+
 export type Overview = {
   receivable: number;
   karigarDue: number;
+  supplierDue: number;
 };
 
 /** Money customers owe us, and money we owe karigars (never below zero). */
 export function overview(
   customers: readonly PartyBalance[],
   karigars: readonly PartyBalance[],
+  suppliers: readonly PartyBalance[] = [],
 ): Overview {
   return {
     receivable: round2(
@@ -290,6 +380,9 @@ export function overview(
     ),
     karigarDue: round2(
       karigars.reduce((sum, k) => sum + Math.max(0, k.balance), 0),
+    ),
+    supplierDue: round2(
+      suppliers.reduce((sum, s) => sum + Math.max(0, s.balance), 0),
     ),
   };
 }

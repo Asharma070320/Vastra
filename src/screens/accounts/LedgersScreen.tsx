@@ -13,12 +13,18 @@ import { PARTY_COPY } from './partyCopy';
 
 type Props = NativeStackScreenProps<MoreStackParamList, 'Ledgers'>;
 
-/** Customers or karigars with what each owes or is owed. */
+const BOOK_ROWS = {
+  customer: (b: ReturnType<typeof useAccountBooks>) => b.customers,
+  karigar: (b: ReturnType<typeof useAccountBooks>) => b.karigars,
+  supplier: (b: ReturnType<typeof useAccountBooks>) => b.suppliers,
+};
+
+/** Customers, karigars or suppliers with what each owes or is owed. */
 export default function LedgersScreen({ navigation, route }: Props) {
   const { party } = route.params;
   const copy = PARTY_COPY[party];
   const books = useAccountBooks();
-  const rows = party === 'customer' ? books.customers : books.karigars;
+  const rows = BOOK_ROWS[party](books);
   const { query, setQuery, results } = useSearch(
     rows,
     useMemo(() => (row: (typeof rows)[number]) => [row.name], []),

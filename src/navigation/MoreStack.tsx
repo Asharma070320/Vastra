@@ -9,6 +9,8 @@ import EmployeesScreen from '../screens/employees/EmployeesScreen';
 import BusinessDefaultsScreen from '../screens/settings/BusinessDefaultsScreen';
 import ChangeMpinScreen from '../screens/settings/ChangeMpinScreen';
 import SettingsScreen from '../screens/settings/SettingsScreen';
+import NotificationPrefsScreen from '../screens/notifications/NotificationPrefsScreen';
+import NotificationsScreen from '../screens/notifications/NotificationsScreen';
 import NewTicketScreen from '../screens/support/NewTicketScreen';
 import SupportScreen from '../screens/support/SupportScreen';
 import TicketDetailScreen from '../screens/support/TicketDetailScreen';
@@ -20,6 +22,7 @@ import PurchaseDetailScreen from '../screens/purchase/PurchaseDetailScreen';
 import PurchasesScreen from '../screens/purchase/PurchasesScreen';
 import ReceiveGoodsScreen from '../screens/purchase/ReceiveGoodsScreen';
 import AddSupplierScreen from '../screens/suppliers/AddSupplierScreen';
+import SearchScreen from '../screens/search/SearchScreen';
 import SupplierDetailScreen from '../screens/suppliers/SupplierDetailScreen';
 import SuppliersScreen from '../screens/suppliers/SuppliersScreen';
 import ModuleScreen from '../screens/more/ModuleScreen';
@@ -36,6 +39,7 @@ import ExpensesScreen from '../screens/accounts/ExpensesScreen';
 import LedgerDetailScreen from '../screens/accounts/LedgerDetailScreen';
 import LedgersScreen from '../screens/accounts/LedgersScreen';
 import PayKarigarScreen from '../screens/accounts/PayKarigarScreen';
+import PaySupplierScreen from '../screens/accounts/PaySupplierScreen';
 import InvoiceDetailScreen from '../screens/invoices/InvoiceDetailScreen';
 import InvoicesScreen from '../screens/invoices/InvoicesScreen';
 import NewInvoiceScreen from '../screens/invoices/NewInvoiceScreen';
@@ -63,6 +67,7 @@ export default function MoreStack() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="MoreMenu" component={MoreScreen} />
+      <Stack.Screen name="Search" component={SearchScreen} />
       <Stack.Screen name="Module" component={ModuleScreen} />
       <Stack.Screen name="Customers" component={CustomersScreen} />
       <Stack.Screen name="CustomerDetail" component={CustomerDetailScreen} />
@@ -77,6 +82,11 @@ export default function MoreStack() {
       />
       <Stack.Screen name="ChangeMpin" component={ChangeMpinScreen} />
       <Stack.Screen name="Subscription" component={SubscriptionScreen} />
+      <Stack.Screen name="Notifications" component={NotificationsScreen} />
+      <Stack.Screen
+        name="NotificationPrefs"
+        component={NotificationPrefsScreen}
+      />
       <Stack.Screen name="Support" component={SupportScreen} />
       <Stack.Screen name="Tickets" component={TicketsScreen} />
       <Stack.Screen name="NewTicket" component={NewTicketScreen} />
@@ -112,6 +122,7 @@ export default function MoreStack() {
       <Stack.Screen name="Ledgers" component={LedgersScreen} />
       <Stack.Screen name="LedgerDetail" component={LedgerDetailScreen} />
       <Stack.Screen name="PayKarigar" component={PayKarigarScreen} />
+      <Stack.Screen name="PaySupplier" component={PaySupplierScreen} />
       <Stack.Screen name="Invoices" component={InvoicesScreen} />
       <Stack.Screen name="InvoiceDetail" component={InvoiceDetailScreen} />
       <Stack.Screen name="NewInvoice" component={NewInvoiceScreen} />

@@ -11,13 +11,18 @@ import CatalogStack from './CatalogStack';
 import InventoryStack from './InventoryStack';
 import MoreStack from './MoreStack';
 import OrdersStack from './OrdersStack';
-import type { MoreStackParamList } from './types';
+import type {
+  CatalogStackParamList,
+  InventoryStackParamList,
+  MoreStackParamList,
+  OrdersStackParamList,
+} from './types';
 
 export type RootTabParamList = {
   Home: undefined;
-  Catalog: undefined;
-  Orders: undefined;
-  Inventory: undefined;
+  Catalog: NavigatorScreenParams<CatalogStackParamList> | undefined;
+  Orders: NavigatorScreenParams<OrdersStackParamList> | undefined;
+  Inventory: NavigatorScreenParams<InventoryStackParamList> | undefined;
   More: NavigatorScreenParams<MoreStackParamList> | undefined;
 };
 

@@ -24,3 +24,16 @@ export type KarigarPayment = {
 };
 
 export type NewKarigarPayment = Omit<KarigarPayment, 'id' | 'at'>;
+
+/** Money paid to a supplier for goods received. */
+export type SupplierPayment = {
+  id: string;
+  supplierId: string;
+  supplierName: string;
+  amount: number;
+  account: Account;
+  note: string;
+  at: number;
+};
+
+export type NewSupplierPayment = Omit<SupplierPayment, 'id' | 'at'>;

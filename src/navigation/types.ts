@@ -22,6 +22,7 @@ export type CatalogStackParamList = {
 
 export type MoreStackParamList = {
   MoreMenu: undefined;
+  Search: undefined;
   Module: { title: string };
   Customers: undefined;
   CustomerDetail: { customerId: string };
@@ -32,6 +33,8 @@ export type MoreStackParamList = {
   Settings: undefined;
   Subscription: undefined;
   Support: undefined;
+  Notifications: undefined;
+  NotificationPrefs: undefined;
   Tickets: undefined;
   NewTicket: undefined;
   TicketDetail: { ticketId: string };
@@ -92,6 +95,7 @@ export type MoreStackParamList = {
   Ledgers: { party: LedgerParty };
   LedgerDetail: { party: LedgerParty; partyId: string };
   PayKarigar: { karigarId: string };
+  PaySupplier: { supplierId: string };
 };
 
 export type OrdersStackParamList = {

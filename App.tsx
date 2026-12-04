@@ -14,6 +14,7 @@ import { SupportProvider } from './src/support/store';
 import { SuppliersProvider } from './src/suppliers/store';
 import { ProductionProvider } from './src/production/store';
 import RootTabs from './src/navigation/RootTabs';
+import { NotificationsProvider } from './src/notifications/store';
 import { OrdersProvider } from './src/orders/store';
 import OtpScreen from './src/screens/auth/OtpScreen';
 import PhoneScreen from './src/screens/auth/PhoneScreen';
@@ -72,9 +73,11 @@ function Screens({ stage }: { stage: ReturnType<typeof useAuth>['stage'] }) {
                           <PurchaseProvider>
                             <EmployeesProvider>
                               <SupportProvider>
-                                <NavigationContainer theme={navTheme}>
-                                  <RootTabs />
-                                </NavigationContainer>
+                                <NotificationsProvider>
+                                  <NavigationContainer theme={navTheme}>
+                                    <RootTabs />
+                                  </NavigationContainer>
+                                </NotificationsProvider>
                               </SupportProvider>
                             </EmployeesProvider>
                           </PurchaseProvider>

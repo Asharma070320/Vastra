@@ -1,7 +1,11 @@
 import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { customerLedger, karigarLedger } from '../../accounts/accounts';
+import {
+  customerLedger,
+  karigarLedger,
+  supplierLedger,
+} from '../../accounts/accounts';
 import { useAccounts } from '../../accounts/store';
 import { useAccountBooks } from '../../accounts/useAccountBooks';
 import AppBar from '../../components/AppBar';
@@ -12,6 +16,7 @@ import { useInvoices } from '../../invoices/store';
 import type { MoreStackParamList } from '../../navigation/types';
 import { formatDateTime } from '../../orders/dates';
 import { useProduction } from '../../production/store';
+import { usePurchases } from '../../purchase/store';
 import { colors } from '../../theme';
 import { formatMoney } from '../../utils/format';
 import { PARTY_COPY } from './partyCopy';
@@ -25,18 +30,33 @@ export default function LedgerDetailScreen({ navigation, route }: Props) {
   const books = useAccountBooks();
   const { invoices, payments } = useInvoices();
   const { jobs } = useProduction();
-  const { karigarPayments } = useAccounts();
+  const { purchases } = usePurchases();
+  const { karigarPayments, supplierPayments } = useAccounts();
   const { can } = useWorkspace();
 
-  const summary = (
-    party === 'customer' ? books.customers : books.karigars
-  ).find(row => row.id === partyId);
+  const rows = {
+    customer: books.customers,
+    karigar: books.karigars,
+    supplier: books.suppliers,
+  }[party];
+  const summary = rows.find(row => row.id === partyId);
   const lines = useMemo(
     () =>
       party === 'customer'
         ? customerLedger(partyId, invoices, payments)
-        : karigarLedger(partyId, jobs, karigarPayments),
-    [party, partyId, invoices, payments, jobs, karigarPayments],
+        : party === 'karigar'
+        ? karigarLedger(partyId, jobs, karigarPayments)
+        : supplierLedger(partyId, purchases, supplierPayments),
+    [
+      party,
+      partyId,
+      invoices,
+      payments,
+      jobs,
+      karigarPayments,
+      purchases,
+      supplierPayments,
+    ],
   );
 
   if (!summary) {
@@ -96,11 +116,13 @@ export default function LedgerDetailScreen({ navigation, route }: Props) {
         </Card>
       </ScrollView>
 
-      {party === 'karigar' && can('accounts.manage') ? (
+      {party !== 'customer' && can('accounts.manage') ? (
         <BottomButton
-          label="PAY KARIGAR"
+          label={party === 'karigar' ? 'PAY KARIGAR' : 'PAY SUPPLIER'}
           onPress={() =>
-            navigation.navigate('PayKarigar', { karigarId: partyId })
+            party === 'karigar'
+              ? navigation.navigate('PayKarigar', { karigarId: partyId })
+              : navigation.navigate('PaySupplier', { supplierId: partyId })
           }
         />
       ) : null}

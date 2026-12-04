@@ -1,4 +1,4 @@
-export type LedgerParty = 'customer' | 'karigar';
+export type LedgerParty = 'customer' | 'karigar' | 'supplier';
 
 /** The words that change between the customer and karigar ledgers. */
 export const PARTY_COPY = {
@@ -16,6 +16,15 @@ export const PARTY_COPY = {
     search: 'Search karigars',
     empty: 'No karigar has earned or been paid yet',
     increase: 'Earned',
+    decrease: 'Paid',
+    due: 'to pay',
+    advance: 'advance given',
+  },
+  supplier: {
+    title: 'Supplier ledger',
+    search: 'Search suppliers',
+    empty: 'No goods have been received or paid for yet',
+    increase: 'Received',
     decrease: 'Paid',
     due: 'to pay',
     advance: 'advance given',
