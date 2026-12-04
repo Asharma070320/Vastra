@@ -37,3 +37,12 @@ export type OrdersStackParamList = {
   PickDesigns: { lines: OrderLine[] };
   AddCustomer: undefined;
 };
+
+export type InventoryStackParamList = {
+  StockList: undefined;
+  StockDetail: { designId: string };
+  Movement: { designId: string };
+  FindByCode: undefined;
+  Counts: undefined;
+  NewCount: undefined;
+};

@@ -6,9 +6,9 @@ import {
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Icon, { IconName } from '../components/Icon';
 import HomeScreen from '../screens/home/HomeScreen';
-import ShellScreen from '../screens/ShellScreen';
 import { colors } from '../theme';
 import CatalogStack from './CatalogStack';
+import InventoryStack from './InventoryStack';
 import MoreStack from './MoreStack';
 import OrdersStack from './OrdersStack';
 import type { MoreStackParamList } from './types';
@@ -22,13 +22,6 @@ export type RootTabParamList = {
 };
 
 const Tab = createBottomTabNavigator<RootTabParamList>();
-
-const InventoryScreen = () => (
-  <ShellScreen
-    title="Inventory"
-    description="Stock by design, warehouse and batch, with barcode scanning."
-  />
-);
 
 const ICONS: Record<keyof RootTabParamList, IconName> = {
   Home: 'home',
@@ -87,7 +80,15 @@ export default function RootTabs() {
             : { display: 'none' as const },
         })}
       />
-      <Tab.Screen name="Inventory" component={InventoryScreen} />
+      <Tab.Screen
+        name="Inventory"
+        component={InventoryStack}
+        options={({ route }) => ({
+          tabBarStyle: onTopLevelPage(route, 'StockList')
+            ? visibleTabBar
+            : { display: 'none' as const },
+        })}
+      />
       <Tab.Screen
         name="More"
         component={MoreStack}

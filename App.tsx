@@ -3,6 +3,7 @@ import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from './src/auth/AuthContext';
 import { CatalogProvider } from './src/catalog/store';
+import { InventoryProvider } from './src/inventory/store';
 import RootTabs from './src/navigation/RootTabs';
 import { OrdersProvider } from './src/orders/store';
 import OtpScreen from './src/screens/auth/OtpScreen';
@@ -52,9 +53,11 @@ function Screens({ stage }: { stage: ReturnType<typeof useAuth>['stage'] }) {
       return (
         <CatalogProvider>
           <OrdersProvider>
-            <NavigationContainer theme={navTheme}>
-              <RootTabs />
-            </NavigationContainer>
+            <InventoryProvider>
+              <NavigationContainer theme={navTheme}>
+                <RootTabs />
+              </NavigationContainer>
+            </InventoryProvider>
           </OrdersProvider>
         </CatalogProvider>
       );
