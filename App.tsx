@@ -8,6 +8,7 @@ import { EmployeesProvider } from './src/employees/store';
 import { InventoryProvider } from './src/inventory/store';
 import { InvoicesProvider } from './src/invoices/store';
 import { PackingProvider } from './src/packing/store';
+import { ReturnsProvider } from './src/returns/store';
 import { PurchaseProvider } from './src/purchase/store';
 import { SettingsProvider } from './src/settings/store';
 import { SupportProvider } from './src/support/store';
@@ -71,15 +72,17 @@ function Screens({ stage }: { stage: ReturnType<typeof useAuth>['stage'] }) {
                       <AccountsProvider>
                         <SuppliersProvider>
                           <PurchaseProvider>
-                            <EmployeesProvider>
-                              <SupportProvider>
-                                <NotificationsProvider>
-                                  <NavigationContainer theme={navTheme}>
-                                    <RootTabs />
-                                  </NavigationContainer>
-                                </NotificationsProvider>
-                              </SupportProvider>
-                            </EmployeesProvider>
+                            <ReturnsProvider>
+                              <EmployeesProvider>
+                                <SupportProvider>
+                                  <NotificationsProvider>
+                                    <NavigationContainer theme={navTheme}>
+                                      <RootTabs />
+                                    </NavigationContainer>
+                                  </NotificationsProvider>
+                                </SupportProvider>
+                              </EmployeesProvider>
+                            </ReturnsProvider>
                           </PurchaseProvider>
                         </SuppliersProvider>
                       </AccountsProvider>

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useInvoices } from '../invoices/store';
 import { useProduction } from '../production/store';
 import { usePurchases } from '../purchase/store';
+import { useReturns } from '../returns/store';
 import { useSuppliers } from '../suppliers/store';
 import {
   balances,
@@ -17,6 +18,7 @@ import { useAccounts } from './store';
 export function useAccountBooks() {
   const { invoices, payments } = useInvoices();
   const { karigars, jobs } = useProduction();
+  const { returns } = useReturns();
   const { suppliers } = useSuppliers();
   const { purchases } = usePurchases();
   const { expenses, karigarPayments, supplierPayments } = useAccounts();
@@ -29,12 +31,13 @@ export function useAccountBooks() {
       karigarPayments,
       supplierPayments,
     );
-    const customers = customerBalances(invoices, payments);
+    const customers = customerBalances(invoices, payments, returns);
     const karigarRows = karigarBalances(karigars, jobs, karigarPayments);
     const supplierRows = supplierBalances(
       suppliers,
       purchases,
       supplierPayments,
+      returns,
     );
     return {
       entries,
@@ -51,6 +54,7 @@ export function useAccountBooks() {
     jobs,
     suppliers,
     purchases,
+    returns,
     expenses,
     karigarPayments,
     supplierPayments,

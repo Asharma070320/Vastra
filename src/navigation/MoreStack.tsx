@@ -22,6 +22,10 @@ import PurchaseDetailScreen from '../screens/purchase/PurchaseDetailScreen';
 import PurchasesScreen from '../screens/purchase/PurchasesScreen';
 import ReceiveGoodsScreen from '../screens/purchase/ReceiveGoodsScreen';
 import AddSupplierScreen from '../screens/suppliers/AddSupplierScreen';
+import NewReturnScreen from '../screens/returns/NewReturnScreen';
+import PickReturnSourceScreen from '../screens/returns/PickReturnSourceScreen';
+import ReturnDetailScreen from '../screens/returns/ReturnDetailScreen';
+import ReturnsScreen from '../screens/returns/ReturnsScreen';
 import SearchScreen from '../screens/search/SearchScreen';
 import SupplierDetailScreen from '../screens/suppliers/SupplierDetailScreen';
 import SuppliersScreen from '../screens/suppliers/SuppliersScreen';
@@ -121,6 +125,13 @@ export default function MoreStack() {
       <Stack.Screen name="AddExpense" component={AddExpenseScreen} />
       <Stack.Screen name="Ledgers" component={LedgersScreen} />
       <Stack.Screen name="LedgerDetail" component={LedgerDetailScreen} />
+      <Stack.Screen name="Returns" component={ReturnsScreen} />
+      <Stack.Screen name="ReturnDetail" component={ReturnDetailScreen} />
+      <Stack.Screen name="NewReturn" component={NewReturnScreen} />
+      <Stack.Screen
+        name="PickReturnSource"
+        component={PickReturnSourceScreen}
+      />
       <Stack.Screen name="PayKarigar" component={PayKarigarScreen} />
       <Stack.Screen name="PaySupplier" component={PaySupplierScreen} />
       <Stack.Screen name="Invoices" component={InvoicesScreen} />

@@ -24,6 +24,7 @@ describe('visibleModules', () => {
       'Packing',
       'Dispatch',
       'Invoices',
+      'Returns',
       'Accounts',
       'Reports',
       'Employees',

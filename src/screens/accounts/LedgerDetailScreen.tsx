@@ -15,6 +15,7 @@ import { useWorkspace } from '../../hooks/useWorkspace';
 import { useInvoices } from '../../invoices/store';
 import type { MoreStackParamList } from '../../navigation/types';
 import { formatDateTime } from '../../orders/dates';
+import { useReturns } from '../../returns/store';
 import { useProduction } from '../../production/store';
 import { usePurchases } from '../../purchase/store';
 import { colors } from '../../theme';
@@ -30,6 +31,7 @@ export default function LedgerDetailScreen({ navigation, route }: Props) {
   const books = useAccountBooks();
   const { invoices, payments } = useInvoices();
   const { jobs } = useProduction();
+  const { returns } = useReturns();
   const { purchases } = usePurchases();
   const { karigarPayments, supplierPayments } = useAccounts();
   const { can } = useWorkspace();
@@ -43,10 +45,10 @@ export default function LedgerDetailScreen({ navigation, route }: Props) {
   const lines = useMemo(
     () =>
       party === 'customer'
-        ? customerLedger(partyId, invoices, payments)
+        ? customerLedger(partyId, invoices, payments, returns)
         : party === 'karigar'
         ? karigarLedger(partyId, jobs, karigarPayments)
-        : supplierLedger(partyId, purchases, supplierPayments),
+        : supplierLedger(partyId, purchases, supplierPayments, returns),
     [
       party,
       partyId,
@@ -56,6 +58,7 @@ export default function LedgerDetailScreen({ navigation, route }: Props) {
       karigarPayments,
       purchases,
       supplierPayments,
+      returns,
     ],
   );
 

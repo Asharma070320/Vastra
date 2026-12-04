@@ -3,6 +3,8 @@ import type { Invoice, Payment, PaymentMode } from '../invoices/types';
 import { jobTotals } from '../production/jobs';
 import { receivedValue } from '../purchase/purchase';
 import type { PurchaseOrder } from '../purchase/types';
+import { returnTotal } from '../returns/returns';
+import type { ReturnNote } from '../returns/types';
 import type { JobSlip, Karigar } from '../production/types';
 import type {
   Account,
@@ -175,6 +177,7 @@ export type PartyBalance = {
 export function customerBalances(
   invoices: readonly Invoice[],
   payments: readonly Payment[],
+  returns: readonly ReturnNote[] = [],
 ): PartyBalance[] {
   const byCustomer = new Map<string, PartyBalance>();
   for (const invoice of invoices.filter(i => i.status === 'issued')) {
@@ -192,6 +195,13 @@ export function customerBalances(
     row.balance = round2(row.increase - row.decrease);
     byCustomer.set(invoice.customerId, row);
   }
+  for (const note of returns.filter(n => n.kind === 'sales')) {
+    const row = byCustomer.get(note.partyId);
+    if (row) {
+      row.decrease = round2(row.decrease + returnTotal(note));
+      row.balance = round2(row.increase - row.decrease);
+    }
+  }
   return [...byCustomer.values()].sort((a, b) => b.balance - a.balance);
 }
 
@@ -199,6 +209,7 @@ export function customerLedger(
   customerId: string,
   invoices: readonly Invoice[],
   payments: readonly Payment[],
+  returns: readonly ReturnNote[] = [],
 ): LedgerLine[] {
   const mine = invoices.filter(
     i => i.customerId === customerId && i.status === 'issued',
@@ -221,6 +232,18 @@ export function customerLedger(
         note: payment.reference,
         increase: 0,
         decrease: payment.amount,
+      });
+    }
+  }
+  for (const note of returns) {
+    if (note.kind === 'sales' && note.partyId === customerId) {
+      lines.push({
+        id: note.id,
+        at: note.createdAt,
+        label: `Credit note ${note.number}`,
+        note: note.reason,
+        increase: 0,
+        decrease: returnTotal(note),
       });
     }
   }
@@ -300,6 +323,7 @@ export function supplierBalances(
   suppliers: readonly { id: string; name: string }[],
   purchases: readonly PurchaseOrder[],
   supplierPayments: readonly SupplierPayment[],
+  returns: readonly ReturnNote[] = [],
 ): PartyBalance[] {
   return suppliers
     .map(supplier => {
@@ -311,7 +335,10 @@ export function supplierBalances(
       const paid = round2(
         supplierPayments
           .filter(p => p.supplierId === supplier.id)
-          .reduce((sum, p) => sum + p.amount, 0),
+          .reduce((sum, p) => sum + p.amount, 0) +
+          returns
+            .filter(n => n.kind === 'purchase' && n.partyId === supplier.id)
+            .reduce((sum, n) => sum + returnTotal(n), 0),
       );
       return {
         id: supplier.id,
@@ -329,6 +356,7 @@ export function supplierLedger(
   supplierId: string,
   purchases: readonly PurchaseOrder[],
   supplierPayments: readonly SupplierPayment[],
+  returns: readonly ReturnNote[] = [],
 ): LedgerLine[] {
   const lines: RawLine[] = [];
   for (const order of purchases) {
@@ -356,6 +384,18 @@ export function supplierLedger(
         note: pay.note,
         increase: 0,
         decrease: pay.amount,
+      });
+    }
+  }
+  for (const note of returns) {
+    if (note.kind === 'purchase' && note.partyId === supplierId) {
+      lines.push({
+        id: note.id,
+        at: note.createdAt,
+        label: `Debit note ${note.number}`,
+        note: note.reason,
+        increase: 0,
+        decrease: returnTotal(note),
       });
     }
   }

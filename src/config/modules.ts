@@ -8,6 +8,7 @@ export const MORE_MODULES = [
   { key: 'packing', label: 'Packing' },
   { key: 'dispatch', label: 'Dispatch' },
   { key: 'invoices', label: 'Invoices' },
+  { key: 'returns', label: 'Returns' },
   { key: 'accounts', label: 'Accounts' },
   { key: 'reports', label: 'Reports' },
   { key: 'employees', label: 'Employees' },

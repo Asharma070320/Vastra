@@ -3,6 +3,7 @@ import type { LedgerParty } from '../screens/accounts/partyCopy';
 import type { InvoiceGroup } from '../invoices/invoices';
 import type { DispatchGroup } from '../packing/dispatch';
 import type { PackageGroup } from '../packing/packing';
+import type { ReturnKind } from '../returns/types';
 import type { OrderLine } from '../orders/types';
 
 export type CatalogStackParamList = {
@@ -94,6 +95,10 @@ export type MoreStackParamList = {
   AddExpense: undefined;
   Ledgers: { party: LedgerParty };
   LedgerDetail: { party: LedgerParty; partyId: string };
+  Returns: undefined;
+  ReturnDetail: { returnId: string };
+  NewReturn: { kind: ReturnKind; sourceId?: string };
+  PickReturnSource: { kind: ReturnKind };
   PayKarigar: { karigarId: string };
   PaySupplier: { supplierId: string };
 };
