@@ -29,6 +29,11 @@ export type MoreStackParamList = {
   Suppliers: undefined;
   SupplierDetail: { supplierId: string };
   AddSupplier: undefined;
+  Purchases: undefined;
+  PurchaseDetail: { purchaseId: string };
+  NewPurchase: { supplierId?: string } | undefined;
+  PickPurchaseSupplier: undefined;
+  ReceiveGoods: { purchaseId: string };
   JobSlips: undefined;
   JobDetail: { jobId: string };
   NewJob:

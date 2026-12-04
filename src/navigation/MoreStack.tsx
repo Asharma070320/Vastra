@@ -3,6 +3,11 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AddCustomerScreen from '../screens/customers/AddCustomerScreen';
 import CustomerDetailScreen from '../screens/customers/CustomerDetailScreen';
 import CustomersScreen from '../screens/customers/CustomersScreen';
+import NewPurchaseScreen from '../screens/purchase/NewPurchaseScreen';
+import PickPurchaseSupplierScreen from '../screens/purchase/PickPurchaseSupplierScreen';
+import PurchaseDetailScreen from '../screens/purchase/PurchaseDetailScreen';
+import PurchasesScreen from '../screens/purchase/PurchasesScreen';
+import ReceiveGoodsScreen from '../screens/purchase/ReceiveGoodsScreen';
 import AddSupplierScreen from '../screens/suppliers/AddSupplierScreen';
 import SupplierDetailScreen from '../screens/suppliers/SupplierDetailScreen';
 import SuppliersScreen from '../screens/suppliers/SuppliersScreen';
@@ -54,6 +59,14 @@ export default function MoreStack() {
       <Stack.Screen name="Suppliers" component={SuppliersScreen} />
       <Stack.Screen name="SupplierDetail" component={SupplierDetailScreen} />
       <Stack.Screen name="AddSupplier" component={AddSupplierScreen} />
+      <Stack.Screen name="Purchases" component={PurchasesScreen} />
+      <Stack.Screen name="PurchaseDetail" component={PurchaseDetailScreen} />
+      <Stack.Screen name="NewPurchase" component={NewPurchaseScreen} />
+      <Stack.Screen
+        name="PickPurchaseSupplier"
+        component={PickPurchaseSupplierScreen}
+      />
+      <Stack.Screen name="ReceiveGoods" component={ReceiveGoodsScreen} />
       <Stack.Screen name="JobSlips" component={JobSlipsScreen} />
       <Stack.Screen name="JobDetail" component={JobDetailScreen} />
       <Stack.Screen name="NewJob" component={NewJobScreen} />

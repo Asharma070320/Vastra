@@ -15,6 +15,9 @@ export type Permission =
   | 'invoices.create'
   | 'payments.record'
   | 'accounts.manage'
+  | 'purchase.create'
+  | 'purchase.approve'
+  | 'purchase.receive'
   | 'reports.share';
 
 /** What each role may do. The server will provide this later. */
@@ -34,6 +37,9 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'invoices.create',
     'payments.record',
     'accounts.manage',
+    'purchase.create',
+    'purchase.approve',
+    'purchase.receive',
     'reports.share',
   ],
   sales: ['orders.create', 'orders.cancel'],
@@ -44,6 +50,7 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'production.receive',
     'packing.create',
     'packing.dispatch',
+    'purchase.receive',
   ],
 };
 

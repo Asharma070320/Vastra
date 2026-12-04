@@ -1,11 +1,12 @@
-import type { OrderLine } from './types';
+/** The part of a line that counts towards money. */
+export type PricedLine = { qty: number; rate: number };
 
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
 export const clampPercent = (n: number) =>
   Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 0;
 
-export const lineAmount = (line: OrderLine) => round2(line.qty * line.rate);
+export const lineAmount = (line: PricedLine) => round2(line.qty * line.rate);
 
 export type OrderTotals = {
   subtotal: number;
@@ -17,7 +18,7 @@ export type OrderTotals = {
 
 /** Discount comes off first; GST is charged on what is left. */
 export function orderTotals(
-  lines: OrderLine[],
+  lines: PricedLine[],
   discountPercent: number,
   gstPercent: number,
 ): OrderTotals {
