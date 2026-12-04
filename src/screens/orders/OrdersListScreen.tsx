@@ -83,7 +83,10 @@ export default function OrdersListScreen({ navigation }: Props) {
       />
 
       {can('orders.create') ? (
-        <Fab label="NEW ORDER" onPress={() => navigation.navigate('NewOrder')} />
+        <Fab
+          label="NEW ORDER"
+          onPress={() => navigation.navigate('NewOrder')}
+        />
       ) : null}
     </ScreenSheet>
   );

@@ -1,5 +1,7 @@
 import React from 'react';
 import { FlatList, Pressable, StyleSheet, Text } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NavigationProp } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAuth } from '../../auth/AuthContext';
 import Icon from '../../components/Icon';
@@ -7,6 +9,7 @@ import ScreenSheet from '../../components/ScreenSheet';
 import TopBar from '../../components/TopBar';
 import { visibleModules } from '../../config/modules';
 import type { ModuleItem } from '../../config/modules';
+import type { RootTabParamList } from '../../navigation/RootTabs';
 import type { MoreStackParamList } from '../../navigation/types';
 import { colors } from '../../theme';
 
@@ -16,12 +19,18 @@ const modules = visibleModules();
 
 export default function MoreScreen({ navigation }: Props) {
   const { logout } = useAuth();
+  const tabs = useNavigation<NavigationProp<RootTabParamList>>();
 
   /** Modules with a real screen open it; the rest open "coming soon". */
   const openModule = (item: ModuleItem) => {
     switch (item.key) {
       case 'customers':
         return navigation.navigate('Customers');
+      case 'quotations':
+        return tabs.navigate('Orders', {
+          screen: 'Quotations',
+          initial: false,
+        });
       case 'purchase':
         return navigation.navigate('Purchases');
       case 'suppliers':

@@ -50,6 +50,7 @@ function Stepper({
 export default function DesignPickerScreen({ navigation, route }: Props) {
   const { designs } = useCatalog();
   const { lines } = route.params;
+  const target = route.params.for === 'quotation' ? 'NewQuotation' : 'NewOrder';
   const [quantities, setQuantities] = useState(() => quantitiesOf(lines));
   const { query, setQuery, results } = useSearch(designs, designSearchText);
 
@@ -102,7 +103,7 @@ export default function DesignPickerScreen({ navigation, route }: Props) {
       <BottomButton
         label={chosen > 0 ? `DONE (${chosen})` : 'DONE'}
         onPress={() =>
-          navigation.popTo('NewOrder', {
+          navigation.popTo(target, {
             lines: buildLines(designs, quantities, lines),
           })
         }

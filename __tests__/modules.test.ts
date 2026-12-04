@@ -18,6 +18,7 @@ describe('visibleModules', () => {
     expect(MORE_MODULES.map(m => m.label)).toEqual([
       'Customers',
       'Suppliers',
+      'Quotations',
       'Purchase',
       'Production',
       'Karigars',

@@ -2,6 +2,7 @@
 export const MORE_MODULES = [
   { key: 'customers', label: 'Customers' },
   { key: 'suppliers', label: 'Suppliers' },
+  { key: 'quotations', label: 'Quotations' },
   { key: 'purchase', label: 'Purchase' },
   { key: 'production', label: 'Production' },
   { key: 'karigars', label: 'Karigars' },

@@ -22,6 +22,7 @@ export type Permission =
   | 'settings.manage'
   | 'subscription.view'
   | 'returns.create'
+  | 'quotations.create'
   | 'reports.share';
 
 /** What each role may do. The server will provide this later. */
@@ -48,9 +49,15 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'settings.manage',
     'subscription.view',
     'returns.create',
+    'quotations.create',
     'reports.share',
   ],
-  sales: ['orders.create', 'orders.cancel', 'returns.create'],
+  sales: [
+    'orders.create',
+    'orders.cancel',
+    'returns.create',
+    'quotations.create',
+  ],
   production: ['production.create', 'production.update'],
   warehouse: [
     'inventory.record',
@@ -86,6 +93,7 @@ export const PERMISSION_LABEL: Record<Permission, string> = {
   'settings.manage': 'Change business defaults',
   'subscription.view': 'See the subscription',
   'returns.create': 'Record returns',
+  'quotations.create': 'Create quotations',
   'reports.share': 'Share reports',
 };
 

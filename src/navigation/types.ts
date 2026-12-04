@@ -113,8 +113,16 @@ export type OrdersStackParamList = {
         lines?: OrderLine[];
       }
     | undefined;
-  PickCustomer: undefined;
-  PickDesigns: { lines: OrderLine[] };
+  Quotations: undefined;
+  QuotationDetail: { quotationId: string };
+  NewQuotation:
+    | {
+        customerId?: string;
+        lines?: OrderLine[];
+      }
+    | undefined;
+  PickCustomer: { for?: 'quotation' } | undefined;
+  PickDesigns: { lines: OrderLine[]; for?: 'quotation' };
   AddCustomer: undefined;
 };
 
