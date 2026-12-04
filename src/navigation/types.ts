@@ -1,3 +1,5 @@
+import type { OrderLine } from '../orders/types';
+
 export type CatalogStackParamList = {
   CatalogList: undefined;
   AddDesign:
@@ -11,4 +13,27 @@ export type CatalogStackParamList = {
   DesignDetail: { designId: string };
   Categories: { selectedIds: string[] };
   TextPage: { kind: 'recipe' | 'note'; value: string };
+};
+
+export type MoreStackParamList = {
+  MoreMenu: undefined;
+  Module: { title: string };
+  Customers: undefined;
+  CustomerDetail: { customerId: string };
+  AddCustomer: undefined;
+};
+
+export type OrdersStackParamList = {
+  OrdersList: undefined;
+  OrderDetail: { orderId: string };
+  NewOrder:
+    | {
+        // Values handed back from the picker pages (merged into the form).
+        customerId?: string;
+        lines?: OrderLine[];
+      }
+    | undefined;
+  PickCustomer: undefined;
+  PickDesigns: { lines: OrderLine[] };
+  AddCustomer: undefined;
 };

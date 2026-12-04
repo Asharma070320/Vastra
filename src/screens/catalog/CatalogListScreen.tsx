@@ -6,7 +6,6 @@ import {
   Share,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,7 +14,10 @@ import { brand } from '../../brand';
 import { useCatalog } from '../../catalog/store';
 import type { Design } from '../../catalog/types';
 import AppBar from '../../components/AppBar';
+import ScreenSheet from '../../components/ScreenSheet';
+import SearchPill from '../../components/SearchPill';
 import DressPlaceholder from '../../components/DressPlaceholder';
+import Fab from '../../components/Fab';
 import Icon from '../../components/Icon';
 import { useSearch } from '../../hooks/useSearch';
 import type { CatalogStackParamList } from '../../navigation/types';
@@ -74,49 +76,25 @@ function DesignCard({ item, onPress }: { item: Design; onPress: () => void }) {
 export default function CatalogListScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const { designs, ready } = useCatalog();
-  const [searching, setSearching] = useState(false);
   const [showTip, setShowTip] = useState(true);
   const {
     query,
     setQuery,
-    clear,
     results: shown,
   } = useSearch(designs, designSearchText);
 
   return (
-    <View style={styles.screen}>
-      <AppBar
-        title={brand.name}
-        right={
-          <Pressable
-            hitSlop={10}
-            onPress={() => {
-              setSearching(s => !s);
-              clear();
-            }}
-          >
-            <Icon
-              name={searching ? 'close' : 'search'}
-              color={colors.onPrimary}
-              size={22}
-            />
-          </Pressable>
-        }
-      />
-
-      {searching ? (
-        <View style={styles.searchWrap}>
-          <TextInput
-            autoFocus
+    <ScreenSheet
+      header={
+        <AppBar title={brand.name}>
+          <SearchPill
             value={query}
             onChangeText={setQuery}
             placeholder="Search by name, tag or category"
-            placeholderTextColor={colors.muted}
-            style={styles.search}
           />
-        </View>
-      ) : null}
-
+        </AppBar>
+      }
+    >
       <FlatList
         data={shown}
         numColumns={2}
@@ -161,31 +139,15 @@ export default function CatalogListScreen({ navigation }: Props) {
         )}
       />
 
-      <Pressable
+      <Fab
+        label="ADD NEW DESIGN"
         onPress={() => navigation.navigate('AddDesign')}
-        style={({ pressed }) => [styles.fab, pressed && { opacity: 0.85 }]}
-      >
-        <Icon name="plus" color={colors.onPrimary} size={22} />
-        <Text style={styles.fabText}>ADD NEW DESIGN</Text>
-      </Pressable>
-    </View>
+      />
+    </ScreenSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.surface },
-  searchWrap: {
-    backgroundColor: colors.primary,
-    paddingHorizontal: 12,
-    paddingBottom: 10,
-  },
-  search: {
-    backgroundColor: colors.card,
-    borderRadius: 8,
-    height: 42,
-    paddingHorizontal: 12,
-    color: colors.text,
-  },
   tip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -254,23 +216,4 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   emptySub: { marginTop: 4, fontSize: 13, color: colors.muted },
-  fab: {
-    position: 'absolute',
-    right: 16,
-    bottom: 16,
-    height: 52,
-    paddingHorizontal: 20,
-    borderRadius: 26,
-    backgroundColor: colors.primary,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    elevation: 6,
-  },
-  fabText: {
-    color: colors.onPrimary,
-    fontWeight: '800',
-    fontSize: 14,
-    letterSpacing: 0.5,
-  },
 });

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { toCategoryPrices } from '../../catalog/categoryRows';
 import { useCatalog } from '../../catalog/store';
@@ -9,6 +9,7 @@ import BottomButton from '../../components/BottomButton';
 import { Field } from '../../components/FormBits';
 import type { CatalogStackParamList } from '../../navigation/types';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
+import { useSaveAndLeave } from '../../hooks/useSaveAndLeave';
 import { colors } from '../../theme';
 import { decimalOnly } from '../../utils/input';
 import AddCategoryTypeButton from './addDesign/AddCategoryTypeButton';
@@ -47,7 +48,6 @@ export default function AddDesignScreen({ navigation, route }: Props) {
   const [details, setDetails] = useState<DesignDetails>(EMPTY_DETAILS);
   const [recipe, setRecipe] = useState('');
   const [note, setNote] = useState('');
-  const [saving, setSaving] = useState(false);
 
   const media = useDesignMedia();
   const tags = useTags();
@@ -67,6 +67,7 @@ export default function AddDesignScreen({ navigation, route }: Props) {
     detailKeys.some(key => details[key] !== EMPTY_DETAILS[key]);
 
   const allowLeaving = useDiscardGuard(dirty, 'Discard design?');
+  const { saving, save: saveAndLeave } = useSaveAndLeave(allowLeaving);
 
   // Values handed back by the Categories, Recipe and Note pages.
   const params = route.params;
@@ -90,17 +91,13 @@ export default function AddDesignScreen({ navigation, route }: Props) {
   const categoryName = (id: string) =>
     categories.find(c => c.id === id)?.name ?? 'Category';
 
-  const save = async () => {
-    if (saving) {
-      return;
-    }
+  const save = () => {
     if (!name.trim()) {
       setNameError('Design name/number is required');
       return;
     }
-    setSaving(true);
-    try {
-      await addDesign({
+    saveAndLeave(() =>
+      addDesign({
         name: name.trim(),
         salesPrice: salesPrice.trim(),
         description: description.trim(),
@@ -120,13 +117,8 @@ export default function AddDesignScreen({ navigation, route }: Props) {
         sampleSource: details.sampleSource.trim(),
         recipe,
         note,
-      });
-      allowLeaving();
-      navigation.goBack();
-    } catch {
-      setSaving(false);
-      Alert.alert('Could not save', 'Something went wrong. Please try again.');
-    }
+      }),
+    );
   };
 
   return (

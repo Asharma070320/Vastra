@@ -29,7 +29,12 @@ export type IconName =
   | 'close'
   | 'check'
   | 'trash'
-  | 'help';
+  | 'help'
+  | 'orders'
+  | 'box'
+  | 'menu'
+  | 'bell'
+  | 'scan';
 
 type Props = { name: IconName; size?: number; color?: string; stroke?: number };
 
@@ -206,6 +211,59 @@ export default function Icon({
           <Path {...p} d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
           <Path {...p} d="M10 11v6M14 11v6" />
           <Path {...p} d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+        </>
+      );
+      break;
+    case 'orders':
+      body = (
+        <>
+          <Path
+            {...p}
+            d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"
+          />
+          <Rect {...p} x="8" y="2" width="8" height="4" rx="1" ry="1" />
+          <Line {...p} x1="9" y1="12" x2="15" y2="12" />
+          <Line {...p} x1="9" y1="16" x2="15" y2="16" />
+        </>
+      );
+      break;
+    case 'box':
+      body = (
+        <>
+          <Path
+            {...p}
+            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+          />
+          <Polyline {...p} points="3.27 6.96 12 12.01 20.73 6.96" />
+          <Line {...p} x1="12" y1="22.08" x2="12" y2="12" />
+        </>
+      );
+      break;
+    case 'menu':
+      body = (
+        <>
+          <Line {...p} x1="3" y1="6" x2="21" y2="6" />
+          <Line {...p} x1="3" y1="12" x2="21" y2="12" />
+          <Line {...p} x1="3" y1="18" x2="21" y2="18" />
+        </>
+      );
+      break;
+    case 'bell':
+      body = (
+        <>
+          <Path {...p} d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+          <Path {...p} d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </>
+      );
+      break;
+    case 'scan':
+      body = (
+        <>
+          <Path {...p} d="M3 7V5a2 2 0 0 1 2-2h2" />
+          <Path {...p} d="M17 3h2a2 2 0 0 1 2 2v2" />
+          <Path {...p} d="M21 17v2a2 2 0 0 1-2 2h-2" />
+          <Path {...p} d="M7 21H5a2 2 0 0 1-2-2v-2" />
+          <Line {...p} x1="7" y1="12" x2="17" y2="12" />
         </>
       );
       break;

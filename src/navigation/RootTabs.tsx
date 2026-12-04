@@ -1,41 +1,41 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
-import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
+import {
+  getFocusedRouteNameFromRoute,
+  NavigatorScreenParams,
+} from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { useAuth } from '../auth/AuthContext';
 import Icon, { IconName } from '../components/Icon';
-import PlaceholderScreen from '../screens/PlaceholderScreen';
+import HomeScreen from '../screens/home/HomeScreen';
+import ShellScreen from '../screens/ShellScreen';
 import { colors } from '../theme';
 import CatalogStack from './CatalogStack';
+import MoreStack from './MoreStack';
+import OrdersStack from './OrdersStack';
+import type { MoreStackParamList } from './types';
 
 export type RootTabParamList = {
   Home: undefined;
   Catalog: undefined;
-  About: undefined;
-  Profile: undefined;
+  Orders: undefined;
+  Inventory: undefined;
+  More: NavigatorScreenParams<MoreStackParamList> | undefined;
 };
 
 const Tab = createBottomTabNavigator<RootTabParamList>();
 
-const HomeScreen = () => <PlaceholderScreen title="Home" />;
-const AboutScreen = () => <PlaceholderScreen title="About" />;
-
-function ProfileScreen() {
-  const { logout } = useAuth();
-  return (
-    <PlaceholderScreen title="Profile">
-      <Pressable onPress={logout} style={styles.logout}>
-        <Text style={styles.logoutText}>Log out</Text>
-      </Pressable>
-    </PlaceholderScreen>
-  );
-}
+const InventoryScreen = () => (
+  <ShellScreen
+    title="Inventory"
+    description="Stock by design, warehouse and batch, with barcode scanning."
+  />
+);
 
 const ICONS: Record<keyof RootTabParamList, IconName> = {
   Home: 'home',
   Catalog: 'grid',
-  About: 'info',
-  Profile: 'user',
+  Orders: 'orders',
+  Inventory: 'box',
+  More: 'menu',
 };
 
 const tabIcon =
@@ -43,18 +43,26 @@ const tabIcon =
   ({ color, size }: { color: string; size: number }) =>
     <Icon name={ICONS[routeName]} color={color} size={size} stroke={1.8} />;
 
+const visibleTabBar = {
+  backgroundColor: colors.card,
+  borderTopColor: colors.border,
+};
+
+/** Full-screen pages (Add Design, New Order...) hide the tab bar. */
+const onTopLevelPage = (
+  route: Parameters<typeof getFocusedRouteNameFromRoute>[0],
+  firstPage: string,
+) => (getFocusedRouteNameFromRoute(route) ?? firstPage) === firstPage;
+
 export default function RootTabs() {
   return (
     <Tab.Navigator
-      initialRouteName="Catalog"
+      initialRouteName="Home"
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: {
-          backgroundColor: colors.card,
-          borderTopColor: colors.border,
-        },
+        tabBarStyle: visibleTabBar,
         tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
         tabBarIcon: tabIcon(route.name),
       })}
@@ -63,34 +71,32 @@ export default function RootTabs() {
       <Tab.Screen
         name="Catalog"
         component={CatalogStack}
-        options={({ route }) => {
-          // Full-screen pages (Add Design etc.) hide the tab bar.
-          const inner = getFocusedRouteNameFromRoute(route) ?? 'CatalogList';
-          return {
-            tabBarStyle:
-              inner === 'CatalogList'
-                ? {
-                    backgroundColor: colors.card,
-                    borderTopColor: colors.border,
-                  }
-                : { display: 'none' as const },
-          };
-        }}
+        options={({ route }) => ({
+          title: 'Catalogue',
+          tabBarStyle: onTopLevelPage(route, 'CatalogList')
+            ? visibleTabBar
+            : { display: 'none' as const },
+        })}
       />
-      <Tab.Screen name="About" component={AboutScreen} />
-      <Tab.Screen name="Profile" component={ProfileScreen} />
+      <Tab.Screen
+        name="Orders"
+        component={OrdersStack}
+        options={({ route }) => ({
+          tabBarStyle: onTopLevelPage(route, 'OrdersList')
+            ? visibleTabBar
+            : { display: 'none' as const },
+        })}
+      />
+      <Tab.Screen name="Inventory" component={InventoryScreen} />
+      <Tab.Screen
+        name="More"
+        component={MoreStack}
+        options={({ route }) => ({
+          tabBarStyle: onTopLevelPage(route, 'MoreMenu')
+            ? visibleTabBar
+            : { display: 'none' as const },
+        })}
+      />
     </Tab.Navigator>
   );
 }
-
-const styles = StyleSheet.create({
-  logout: {
-    marginTop: 32,
-    paddingHorizontal: 28,
-    paddingVertical: 12,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-  },
-  logoutText: { color: colors.primary, fontWeight: '800' },
-});

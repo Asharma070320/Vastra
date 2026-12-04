@@ -1,9 +1,10 @@
-import { ActivityIndicator, StatusBar, View } from 'react-native';
+import { ActivityIndicator, StatusBar, StyleSheet, View } from 'react-native';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from './src/auth/AuthContext';
 import { CatalogProvider } from './src/catalog/store';
 import RootTabs from './src/navigation/RootTabs';
+import { OrdersProvider } from './src/orders/store';
 import OtpScreen from './src/screens/auth/OtpScreen';
 import PhoneScreen from './src/screens/auth/PhoneScreen';
 import SetMpinScreen from './src/screens/auth/SetMpinScreen';
@@ -15,12 +16,27 @@ const navTheme = {
   colors: { ...DefaultTheme.colors, background: colors.bg },
 };
 
+const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+});
+
 function Gate() {
   const { stage } = useAuth();
+  // The signed-in screens have a navy header; the auth screens are white.
+  const signedIn = stage === 'in';
+  return (
+    <>
+      <StatusBar barStyle={signedIn ? 'light-content' : 'dark-content'} />
+      <Screens stage={stage} />
+    </>
+  );
+}
+
+function Screens({ stage }: { stage: ReturnType<typeof useAuth>['stage'] }) {
   switch (stage) {
     case 'loading':
       return (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={styles.center}>
           <ActivityIndicator color={colors.primary} size="large" />
         </View>
       );
@@ -35,9 +51,11 @@ function Gate() {
     default:
       return (
         <CatalogProvider>
-          <NavigationContainer theme={navTheme}>
-            <RootTabs />
-          </NavigationContainer>
+          <OrdersProvider>
+            <NavigationContainer theme={navTheme}>
+              <RootTabs />
+            </NavigationContainer>
+          </OrdersProvider>
         </CatalogProvider>
       );
   }
@@ -46,7 +64,6 @@ function Gate() {
 function App() {
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle="dark-content" />
       <AuthProvider>
         <Gate />
       </AuthProvider>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { Alert, Text } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import TestRenderer, { act } from 'react-test-renderer';
 import { useCountdown } from '../src/hooks/useCountdown';
@@ -138,5 +138,43 @@ describe('createRequiredContext', () => {
       );
     });
     expect(renderer.root.findByType(Text).props.children).toBe('hello');
+  });
+});
+
+describe('useSaveAndLeave', () => {
+  const mockGoBack = jest.fn();
+  jest.mock('@react-navigation/native', () => ({
+    useNavigation: () => ({ goBack: mockGoBack }),
+  }));
+  const { useSaveAndLeave } = require('../src/hooks/useSaveAndLeave');
+
+  beforeEach(() => mockGoBack.mockClear());
+
+  it('leaves the screen after a successful save, once', async () => {
+    const allow = jest.fn();
+    const action = jest.fn(async () => {});
+    const { result } = renderHook(() => useSaveAndLeave(allow));
+    await act(async () => {
+      await result.current.save(action);
+    });
+    expect(action).toHaveBeenCalledTimes(1);
+    expect(allow).toHaveBeenCalled();
+    expect(mockGoBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays, re-enables the form and alerts when saving fails', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const allow = jest.fn();
+    const { result } = renderHook(() => useSaveAndLeave(allow));
+    await act(async () => {
+      await result.current.save(async () => {
+        throw new Error('disk full');
+      });
+    });
+    expect(result.current.saving).toBe(false);
+    expect(allow).not.toHaveBeenCalled();
+    expect(mockGoBack).not.toHaveBeenCalled();
+    expect(alert).toHaveBeenCalledWith('Could not save', expect.any(String));
+    alert.mockRestore();
   });
 });

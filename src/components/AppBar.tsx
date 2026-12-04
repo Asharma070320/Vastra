@@ -48,7 +48,7 @@ export default function AppBar({
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: colors.primary },
+  bar: { backgroundColor: colors.header },
   row: { height: 56, flexDirection: 'row', alignItems: 'center' },
   left: { paddingHorizontal: 16 },
   title: { flex: 1, color: colors.onPrimary, fontSize: 20, fontWeight: '700' },

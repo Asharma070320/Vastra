@@ -1,12 +1,5 @@
 import React, { useState } from 'react';
-import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ruleLabel, ruleValue } from '../../catalog/pricing';
@@ -17,6 +10,7 @@ import type {
 } from '../../catalog/types';
 import AppBar from '../../components/AppBar';
 import Icon from '../../components/Icon';
+import SearchPill from '../../components/SearchPill';
 import { useSearch } from '../../hooks/useSearch';
 import { useSelection } from '../../hooks/useSelection';
 import type { CatalogStackParamList } from '../../navigation/types';
@@ -54,18 +48,11 @@ export default function CategoriesScreen({ navigation, route }: Props) {
         closeIcon
         onBack={() => navigation.goBack()}
       >
-        <View style={styles.searchWrap}>
-          <View style={styles.search}>
-            <Icon name="search" size={20} color={colors.muted} />
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder="Search Category"
-              placeholderTextColor={colors.muted}
-              style={styles.searchInput}
-            />
-          </View>
-        </View>
+        <SearchPill
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Search Category"
+        />
       </AppBar>
 
       {categories.length === 0 ? (
@@ -136,17 +123,6 @@ export default function CategoriesScreen({ navigation, route }: Props) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
-  searchWrap: { paddingHorizontal: 12, paddingBottom: 12 },
-  search: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.card,
-    borderRadius: 4,
-    height: 46,
-    paddingHorizontal: 12,
-    gap: 10,
-  },
-  searchInput: { flex: 1, fontSize: 16, color: colors.text, padding: 0 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   emptyCircle: {
     width: 108,
