@@ -47,7 +47,7 @@ export default function PackagesScreen({ navigation, route }: Props) {
   return (
     <ScreenSheet
       header={
-        <AppBar title="Packing & Dispatch" onBack={() => navigation.goBack()}>
+        <AppBar title="Packing" onBack={() => navigation.goBack()}>
           <SearchPill
             value={query}
             onChangeText={setQuery}

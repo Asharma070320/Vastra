@@ -2,12 +2,13 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme';
 
-export type Tone = 'warning' | 'success' | 'danger';
+export type Tone = 'warning' | 'success' | 'danger' | 'neutral';
 
 const TONES = {
   warning: { bg: colors.warningLight, fg: colors.warning },
   success: { bg: colors.primaryLight, fg: colors.primary },
   danger: { bg: colors.errorLight, fg: colors.error },
+  neutral: { bg: colors.surface, fg: colors.muted },
 } as const;
 
 /** A small coloured label, e.g. an order's status. */

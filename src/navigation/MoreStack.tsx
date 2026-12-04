@@ -8,6 +8,8 @@ import MoreScreen from '../screens/more/MoreScreen';
 import ConfirmDeliveryScreen from '../screens/packing/ConfirmDeliveryScreen';
 import DispatchPackageScreen from '../screens/packing/DispatchPackageScreen';
 import NewPackageScreen from '../screens/packing/NewPackageScreen';
+import DispatchScreen from '../screens/packing/DispatchScreen';
+import OrderDispatchScreen from '../screens/packing/OrderDispatchScreen';
 import PackageDetailScreen from '../screens/packing/PackageDetailScreen';
 import PackagesScreen from '../screens/packing/PackagesScreen';
 import PickPackOrderScreen from '../screens/packing/PickPackOrderScreen';
@@ -42,6 +44,8 @@ export default function MoreStack() {
       <Stack.Screen name="KarigarDetail" component={KarigarDetailScreen} />
       <Stack.Screen name="AddKarigar" component={AddKarigarScreen} />
       <Stack.Screen name="Packages" component={PackagesScreen} />
+      <Stack.Screen name="Dispatch" component={DispatchScreen} />
+      <Stack.Screen name="OrderDispatch" component={OrderDispatchScreen} />
       <Stack.Screen name="PackageDetail" component={PackageDetailScreen} />
       <Stack.Screen name="NewPackage" component={NewPackageScreen} />
       <Stack.Screen name="PickPackOrder" component={PickPackOrderScreen} />

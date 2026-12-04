@@ -29,7 +29,7 @@ export default function MoreScreen({ navigation }: Props) {
       case 'packing':
         return navigation.navigate('Packages');
       case 'dispatch':
-        return navigation.navigate('Packages', { group: 'packed' });
+        return navigation.navigate('Dispatch');
       default:
         return navigation.navigate('Module', { title: item.label });
     }

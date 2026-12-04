@@ -1,3 +1,4 @@
+import type { DispatchGroup } from '../packing/dispatch';
 import type { PackageGroup } from '../packing/packing';
 import type { OrderLine } from '../orders/types';
 
@@ -38,6 +39,8 @@ export type MoreStackParamList = {
   KarigarDetail: { karigarId: string };
   AddKarigar: undefined;
   Packages: { group?: PackageGroup } | undefined;
+  Dispatch: { group?: DispatchGroup } | undefined;
+  OrderDispatch: { orderId: string };
   PackageDetail: { packageId: string };
   NewPackage:
     | {
