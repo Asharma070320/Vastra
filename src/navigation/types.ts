@@ -1,3 +1,4 @@
+import type { InvoiceGroup } from '../invoices/invoices';
 import type { DispatchGroup } from '../packing/dispatch';
 import type { PackageGroup } from '../packing/packing';
 import type { OrderLine } from '../orders/types';
@@ -51,6 +52,16 @@ export type MoreStackParamList = {
   PickPackOrder: undefined;
   DispatchPackage: { packageId: string };
   ConfirmDelivery: { packageId: string };
+  Invoices: { group?: InvoiceGroup } | undefined;
+  InvoiceDetail: { invoiceId: string };
+  NewInvoice:
+    | {
+        // Value handed back from the order picker (merged into the form).
+        orderId?: string;
+      }
+    | undefined;
+  PickInvoiceOrder: undefined;
+  RecordPayment: { invoiceId: string };
 };
 
 export type OrdersStackParamList = {

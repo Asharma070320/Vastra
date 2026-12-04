@@ -8,6 +8,11 @@ import MoreScreen from '../screens/more/MoreScreen';
 import ConfirmDeliveryScreen from '../screens/packing/ConfirmDeliveryScreen';
 import DispatchPackageScreen from '../screens/packing/DispatchPackageScreen';
 import NewPackageScreen from '../screens/packing/NewPackageScreen';
+import InvoiceDetailScreen from '../screens/invoices/InvoiceDetailScreen';
+import InvoicesScreen from '../screens/invoices/InvoicesScreen';
+import NewInvoiceScreen from '../screens/invoices/NewInvoiceScreen';
+import PickInvoiceOrderScreen from '../screens/invoices/PickInvoiceOrderScreen';
+import RecordPaymentScreen from '../screens/invoices/RecordPaymentScreen';
 import DispatchScreen from '../screens/packing/DispatchScreen';
 import OrderDispatchScreen from '../screens/packing/OrderDispatchScreen';
 import PackageDetailScreen from '../screens/packing/PackageDetailScreen';
@@ -45,6 +50,14 @@ export default function MoreStack() {
       <Stack.Screen name="AddKarigar" component={AddKarigarScreen} />
       <Stack.Screen name="Packages" component={PackagesScreen} />
       <Stack.Screen name="Dispatch" component={DispatchScreen} />
+      <Stack.Screen name="Invoices" component={InvoicesScreen} />
+      <Stack.Screen name="InvoiceDetail" component={InvoiceDetailScreen} />
+      <Stack.Screen name="NewInvoice" component={NewInvoiceScreen} />
+      <Stack.Screen
+        name="PickInvoiceOrder"
+        component={PickInvoiceOrderScreen}
+      />
+      <Stack.Screen name="RecordPayment" component={RecordPaymentScreen} />
       <Stack.Screen name="OrderDispatch" component={OrderDispatchScreen} />
       <Stack.Screen name="PackageDetail" component={PackageDetailScreen} />
       <Stack.Screen name="NewPackage" component={NewPackageScreen} />
