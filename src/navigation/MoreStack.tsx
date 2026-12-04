@@ -5,6 +5,12 @@ import CustomerDetailScreen from '../screens/customers/CustomerDetailScreen';
 import CustomersScreen from '../screens/customers/CustomersScreen';
 import ModuleScreen from '../screens/more/ModuleScreen';
 import MoreScreen from '../screens/more/MoreScreen';
+import ConfirmDeliveryScreen from '../screens/packing/ConfirmDeliveryScreen';
+import DispatchPackageScreen from '../screens/packing/DispatchPackageScreen';
+import NewPackageScreen from '../screens/packing/NewPackageScreen';
+import PackageDetailScreen from '../screens/packing/PackageDetailScreen';
+import PackagesScreen from '../screens/packing/PackagesScreen';
+import PickPackOrderScreen from '../screens/packing/PickPackOrderScreen';
 import AddKarigarScreen from '../screens/production/AddKarigarScreen';
 import AddProgressScreen from '../screens/production/AddProgressScreen';
 import JobDetailScreen from '../screens/production/JobDetailScreen';
@@ -35,6 +41,12 @@ export default function MoreStack() {
       <Stack.Screen name="Karigars" component={KarigarsScreen} />
       <Stack.Screen name="KarigarDetail" component={KarigarDetailScreen} />
       <Stack.Screen name="AddKarigar" component={AddKarigarScreen} />
+      <Stack.Screen name="Packages" component={PackagesScreen} />
+      <Stack.Screen name="PackageDetail" component={PackageDetailScreen} />
+      <Stack.Screen name="NewPackage" component={NewPackageScreen} />
+      <Stack.Screen name="PickPackOrder" component={PickPackOrderScreen} />
+      <Stack.Screen name="DispatchPackage" component={DispatchPackageScreen} />
+      <Stack.Screen name="ConfirmDelivery" component={ConfirmDeliveryScreen} />
     </Stack.Navigator>
   );
 }

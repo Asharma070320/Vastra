@@ -65,6 +65,26 @@ export function applyAction(
   };
 }
 
+/**
+ * Moves an approved order to partly dispatched or fulfilled as goods leave.
+ * Returns the same order when nothing changes, so no empty history entries.
+ */
+export function applyFulfilment(
+  order: Order,
+  status: 'partial' | 'fulfilled',
+  now: number,
+): Order {
+  const open = order.status === 'approved' || order.status === 'partial';
+  if (!open || order.status === status) {
+    return order;
+  }
+  return {
+    ...order,
+    status,
+    timeline: [...order.timeline, { status, at: now }],
+  };
+}
+
 export type StatusGroup =
   | 'all'
   | 'pending'

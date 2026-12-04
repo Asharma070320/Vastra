@@ -9,7 +9,9 @@ export type Permission =
   | 'inventory.approve'
   | 'production.create'
   | 'production.update'
-  | 'production.receive';
+  | 'production.receive'
+  | 'packing.create'
+  | 'packing.dispatch';
 
 /** What each role may do. The server will provide this later. */
 const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
@@ -23,10 +25,18 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'production.create',
     'production.update',
     'production.receive',
+    'packing.create',
+    'packing.dispatch',
   ],
   sales: ['orders.create', 'orders.cancel'],
   production: ['production.create', 'production.update'],
-  warehouse: ['inventory.record', 'inventory.count', 'production.receive'],
+  warehouse: [
+    'inventory.record',
+    'inventory.count',
+    'production.receive',
+    'packing.create',
+    'packing.dispatch',
+  ],
 };
 
 export function can(role: Role, permission: Permission): boolean {

@@ -4,6 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from './src/auth/AuthContext';
 import { CatalogProvider } from './src/catalog/store';
 import { InventoryProvider } from './src/inventory/store';
+import { PackingProvider } from './src/packing/store';
 import { ProductionProvider } from './src/production/store';
 import RootTabs from './src/navigation/RootTabs';
 import { OrdersProvider } from './src/orders/store';
@@ -56,9 +57,11 @@ function Screens({ stage }: { stage: ReturnType<typeof useAuth>['stage'] }) {
           <OrdersProvider>
             <InventoryProvider>
               <ProductionProvider>
-                <NavigationContainer theme={navTheme}>
-                  <RootTabs />
-                </NavigationContainer>
+                <PackingProvider>
+                  <NavigationContainer theme={navTheme}>
+                    <RootTabs />
+                  </NavigationContainer>
+                </PackingProvider>
               </ProductionProvider>
             </InventoryProvider>
           </OrdersProvider>

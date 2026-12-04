@@ -6,7 +6,7 @@ import Icon from '../../components/Icon';
 import ScreenSheet from '../../components/ScreenSheet';
 import TopBar from '../../components/TopBar';
 import { visibleModules } from '../../config/modules';
-import type { ModuleKey } from '../../config/modules';
+import type { ModuleItem } from '../../config/modules';
 import type { MoreStackParamList } from '../../navigation/types';
 import { colors } from '../../theme';
 
@@ -14,34 +14,33 @@ type Props = NativeStackScreenProps<MoreStackParamList, 'MoreMenu'>;
 
 const modules = visibleModules();
 
-/** Modules that have a real screen; the rest open the "coming soon" page. */
-const MODULE_SCREENS: Partial<
-  Record<ModuleKey, 'Customers' | 'JobSlips' | 'Karigars'>
-> = {
-  customers: 'Customers',
-  production: 'JobSlips',
-  karigars: 'Karigars',
-};
-
 export default function MoreScreen({ navigation }: Props) {
   const { logout } = useAuth();
+
+  /** Modules with a real screen open it; the rest open "coming soon". */
+  const openModule = (item: ModuleItem) => {
+    switch (item.key) {
+      case 'customers':
+        return navigation.navigate('Customers');
+      case 'production':
+        return navigation.navigate('JobSlips');
+      case 'karigars':
+        return navigation.navigate('Karigars');
+      case 'packing':
+        return navigation.navigate('Packages');
+      case 'dispatch':
+        return navigation.navigate('Packages', { group: 'packed' });
+      default:
+        return navigation.navigate('Module', { title: item.label });
+    }
+  };
   return (
     <ScreenSheet header={<TopBar />}>
       <FlatList
         data={modules}
         keyExtractor={m => m.key}
         renderItem={({ item }) => (
-          <Pressable
-            style={styles.row}
-            onPress={() => {
-              const screen = MODULE_SCREENS[item.key];
-              if (screen) {
-                navigation.navigate(screen);
-              } else {
-                navigation.navigate('Module', { title: item.label });
-              }
-            }}
-          >
+          <Pressable style={styles.row} onPress={() => openModule(item)}>
             <Text style={styles.label}>{item.label}</Text>
             <Icon name="chevron-right" size={20} color={colors.muted} />
           </Pressable>

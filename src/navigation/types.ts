@@ -1,3 +1,4 @@
+import type { PackageGroup } from '../packing/packing';
 import type { OrderLine } from '../orders/types';
 
 export type CatalogStackParamList = {
@@ -36,6 +37,17 @@ export type MoreStackParamList = {
   Karigars: undefined;
   KarigarDetail: { karigarId: string };
   AddKarigar: undefined;
+  Packages: { group?: PackageGroup } | undefined;
+  PackageDetail: { packageId: string };
+  NewPackage:
+    | {
+        // Value handed back from the order picker (merged into the form).
+        orderId?: string;
+      }
+    | undefined;
+  PickPackOrder: undefined;
+  DispatchPackage: { packageId: string };
+  ConfirmDelivery: { packageId: string };
 };
 
 export type OrdersStackParamList = {

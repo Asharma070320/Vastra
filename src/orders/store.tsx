@@ -9,7 +9,7 @@ import type {
   Order,
   OrderAction,
 } from './types';
-import { applyAction, nextOrderNumber } from './workflow';
+import { applyAction, applyFulfilment, nextOrderNumber } from './workflow';
 
 const CUSTOMERS_KEY = 'vastra.customers.v1';
 const ORDERS_KEY = 'vastra.orders.v1';
@@ -21,6 +21,10 @@ type OrdersState = {
   addCustomer: (customer: NewCustomer) => Promise<Customer>;
   createOrder: (order: NewOrder) => Promise<Order>;
   runAction: (orderId: string, action: OrderAction) => Promise<void>;
+  setFulfilment: (
+    orderId: string,
+    status: 'partial' | 'fulfilled',
+  ) => Promise<void>;
 };
 
 const [OrdersContextProvider, useOrders] =
@@ -80,6 +84,18 @@ export function OrdersProvider({ children }: { children: React.ReactNode }) {
     [updateOrders],
   );
 
+  const setFulfilment = useCallback(
+    (orderId: string, status: 'partial' | 'fulfilled') => {
+      const now = Date.now();
+      return updateOrders(current =>
+        current.map(order =>
+          order.id === orderId ? applyFulfilment(order, status, now) : order,
+        ),
+      );
+    },
+    [updateOrders],
+  );
+
   const value = useMemo(
     () => ({
       ready: customerList.ready && orderList.ready,
@@ -88,6 +104,7 @@ export function OrdersProvider({ children }: { children: React.ReactNode }) {
       addCustomer,
       createOrder,
       runAction,
+      setFulfilment,
     }),
     [
       customerList.ready,
@@ -97,6 +114,7 @@ export function OrdersProvider({ children }: { children: React.ReactNode }) {
       addCustomer,
       createOrder,
       runAction,
+      setFulfilment,
     ],
   );
 
