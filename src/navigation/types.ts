@@ -30,6 +30,7 @@ export type MoreStackParamList = {
   SupplierDetail: { supplierId: string };
   AddSupplier: undefined;
   Settings: undefined;
+  Subscription: undefined;
   BusinessDefaults: undefined;
   ChangeMpin: undefined;
   Employees: undefined;

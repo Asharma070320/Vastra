@@ -20,6 +20,7 @@ export type Permission =
   | 'purchase.receive'
   | 'employees.manage'
   | 'settings.manage'
+  | 'subscription.view'
   | 'reports.share';
 
 /** What each role may do. The server will provide this later. */
@@ -44,6 +45,7 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'purchase.receive',
     'employees.manage',
     'settings.manage',
+    'subscription.view',
     'reports.share',
   ],
   sales: ['orders.create', 'orders.cancel'],
@@ -79,6 +81,7 @@ export const PERMISSION_LABEL: Record<Permission, string> = {
   'purchase.receive': 'Receive purchased goods',
   'employees.manage': 'Manage employees',
   'settings.manage': 'Change business defaults',
+  'subscription.view': 'See the subscription',
   'reports.share': 'Share reports',
 };
 

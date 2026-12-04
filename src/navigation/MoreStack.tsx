@@ -9,6 +9,7 @@ import EmployeesScreen from '../screens/employees/EmployeesScreen';
 import BusinessDefaultsScreen from '../screens/settings/BusinessDefaultsScreen';
 import ChangeMpinScreen from '../screens/settings/ChangeMpinScreen';
 import SettingsScreen from '../screens/settings/SettingsScreen';
+import SubscriptionScreen from '../screens/subscription/SubscriptionScreen';
 import NewPurchaseScreen from '../screens/purchase/NewPurchaseScreen';
 import PickPurchaseSupplierScreen from '../screens/purchase/PickPurchaseSupplierScreen';
 import PurchaseDetailScreen from '../screens/purchase/PurchaseDetailScreen';
@@ -71,6 +72,7 @@ export default function MoreStack() {
         component={BusinessDefaultsScreen}
       />
       <Stack.Screen name="ChangeMpin" component={ChangeMpinScreen} />
+      <Stack.Screen name="Subscription" component={SubscriptionScreen} />
       <Stack.Screen name="Employees" component={EmployeesScreen} />
       <Stack.Screen name="EmployeeDetail" component={EmployeeDetailScreen} />
       <Stack.Screen name="AddEmployee" component={AddEmployeeScreen} />
