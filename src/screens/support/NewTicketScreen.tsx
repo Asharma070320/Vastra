@@ -13,7 +13,9 @@ import {
   TicketErrors,
   validateTicket,
 } from '../../support/support';
+import { pickAttachment } from '../../support/pickAttachment';
 import { useSupport } from '../../support/store';
+import AttachmentChip, { AttachButton } from './AttachmentChip';
 import { TICKET_CATEGORIES } from '../../support/types';
 import type { NewTicket } from '../../support/types';
 import { colors } from '../../theme';
@@ -84,6 +86,21 @@ export default function NewTicketScreen() {
           style={styles.message}
           error={errors.message}
         />
+        {form.attachment ? (
+          <AttachmentChip
+            attachment={form.attachment}
+            onRemove={() => set('attachment', undefined)}
+          />
+        ) : (
+          <AttachButton
+            onPress={async () => {
+              const file = await pickAttachment();
+              if (file) {
+                set('attachment', file);
+              }
+            }}
+          />
+        )}
       </ScrollView>
       <BottomButton
         label={saving ? 'SENDING...' : 'SUBMIT TICKET'}

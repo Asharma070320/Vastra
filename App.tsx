@@ -14,9 +14,11 @@ import { PurchaseProvider } from './src/purchase/store';
 import { SettingsProvider } from './src/settings/store';
 import { SupportProvider } from './src/support/store';
 import { SuppliersProvider } from './src/suppliers/store';
+import { MaterialsProvider } from './src/production/materialsStore';
 import { ProductionProvider } from './src/production/store';
 import RootTabs from './src/navigation/RootTabs';
 import { NotificationsProvider } from './src/notifications/store';
+import PlanGate from './src/subscription/PlanGate';
 import { OrdersProvider } from './src/orders/store';
 import OtpScreen from './src/screens/auth/OtpScreen';
 import PhoneScreen from './src/screens/auth/PhoneScreen';
@@ -69,27 +71,31 @@ function Screens({ stage }: { stage: ReturnType<typeof useAuth>['stage'] }) {
               <InventoryProvider>
                 <QuotationsProvider>
                   <ProductionProvider>
-                    <PackingProvider>
-                      <InvoicesProvider>
-                        <AccountsProvider>
-                          <SuppliersProvider>
-                            <PurchaseProvider>
-                              <ReturnsProvider>
-                                <EmployeesProvider>
-                                  <SupportProvider>
-                                    <NotificationsProvider>
-                                      <NavigationContainer theme={navTheme}>
-                                        <RootTabs />
-                                      </NavigationContainer>
-                                    </NotificationsProvider>
-                                  </SupportProvider>
-                                </EmployeesProvider>
-                              </ReturnsProvider>
-                            </PurchaseProvider>
-                          </SuppliersProvider>
-                        </AccountsProvider>
-                      </InvoicesProvider>
-                    </PackingProvider>
+                    <MaterialsProvider>
+                      <PackingProvider>
+                        <InvoicesProvider>
+                          <AccountsProvider>
+                            <SuppliersProvider>
+                              <PurchaseProvider>
+                                <ReturnsProvider>
+                                  <EmployeesProvider>
+                                    <SupportProvider>
+                                      <NotificationsProvider>
+                                        <PlanGate>
+                                          <NavigationContainer theme={navTheme}>
+                                            <RootTabs />
+                                          </NavigationContainer>
+                                        </PlanGate>
+                                      </NotificationsProvider>
+                                    </SupportProvider>
+                                  </EmployeesProvider>
+                                </ReturnsProvider>
+                              </PurchaseProvider>
+                            </SuppliersProvider>
+                          </AccountsProvider>
+                        </InvoicesProvider>
+                      </PackingProvider>
+                    </MaterialsProvider>
                   </ProductionProvider>
                 </QuotationsProvider>
               </InventoryProvider>

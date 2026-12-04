@@ -9,10 +9,18 @@ export const TICKET_CATEGORIES = [
 export type TicketCategory = (typeof TICKET_CATEGORIES)[number];
 export type TicketStatus = 'open' | 'closed';
 
+/** A file the user attached, kept on the device until support is connected. */
+export type Attachment = {
+  name: string;
+  uri: string;
+};
+
 export type TicketMessage = {
   id: string;
   text: string;
   at: number;
+  /** Older tickets have none. */
+  attachment?: Attachment;
 };
 
 export type Ticket = {
@@ -33,4 +41,5 @@ export type NewTicket = {
   subject: string;
   category: TicketCategory;
   message: string;
+  attachment?: Attachment;
 };

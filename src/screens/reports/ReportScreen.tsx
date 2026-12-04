@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import AppBar from '../../components/AppBar';
-import BarList from '../../components/BarList';
+import SectionChart from '../../components/SectionChart';
 import Chip from '../../components/Chip';
 import { Card } from '../../components/FormBits';
 import { useWorkspace } from '../../hooks/useWorkspace';
@@ -76,7 +76,11 @@ export default function ReportScreen({ navigation, route }: Props) {
             {section.bars.length === 0 ? (
               <Text style={styles.empty}>{section.empty}</Text>
             ) : (
-              <BarList bars={section.bars} format={show(section.kind)} />
+              <SectionChart
+                bars={section.bars}
+                format={show(section.kind)}
+                timeline={section.title === 'Over time'}
+              />
             )}
           </Card>
         ))}

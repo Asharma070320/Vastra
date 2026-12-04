@@ -17,6 +17,7 @@ import {
 } from '../../inventory/warehouses';
 import StatusBadge from '../../components/StatusBadge';
 import type { InventoryStackParamList } from '../../navigation/types';
+import LotsCard from './LotsCard';
 import { colors } from '../../theme';
 
 type Props = NativeStackScreenProps<InventoryStackParamList, 'StockDetail'>;
@@ -89,6 +90,8 @@ export default function StockDetailScreen({ navigation, route }: Props) {
             );
           })}
         </View>
+
+        <LotsCard entries={entries} designId={designId} />
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>History</Text>

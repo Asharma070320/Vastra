@@ -119,3 +119,37 @@ describe('support FAQs', () => {
     expect(searchFaqs('zzzz')).toEqual([]);
   });
 });
+
+describe('attachments', () => {
+  const file = { name: 'bill.pdf', uri: 'file:///bill.pdf' };
+
+  it('lets a reply be just a file', () => {
+    expect(validateReply('', file)).toBeNull();
+    expect(validateReply('')).not.toBeNull();
+  });
+
+  it('keeps the attachment on the first message of a new ticket', () => {
+    const ticket = buildTicket(
+      {
+        subject: 'Bill',
+        category: 'Billing',
+        message: 'Please check this bill',
+        attachment: file,
+      },
+      [],
+      { ticket: 't1', message: 'm1' },
+      1,
+    );
+    expect(ticket.messages[0].attachment).toEqual(file);
+  });
+
+  it('leaves older tickets without one', () => {
+    const ticket = buildTicket(
+      { subject: 'Hi', category: 'Other', message: 'A longer message' },
+      [],
+      { ticket: 't1', message: 'm1' },
+      1,
+    );
+    expect(ticket.messages[0].attachment).toBeUndefined();
+  });
+});

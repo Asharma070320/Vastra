@@ -8,6 +8,7 @@ import EmployeeDetailScreen from '../screens/employees/EmployeeDetailScreen';
 import EmployeesScreen from '../screens/employees/EmployeesScreen';
 import BusinessDefaultsScreen from '../screens/settings/BusinessDefaultsScreen';
 import ChangeMpinScreen from '../screens/settings/ChangeMpinScreen';
+import SyncStatusScreen from '../screens/settings/SyncStatusScreen';
 import SettingsScreen from '../screens/settings/SettingsScreen';
 import NotificationPrefsScreen from '../screens/notifications/NotificationPrefsScreen';
 import NotificationsScreen from '../screens/notifications/NotificationsScreen';
@@ -61,6 +62,7 @@ import JobSlipsScreen from '../screens/production/JobSlipsScreen';
 import KarigarDetailScreen from '../screens/production/KarigarDetailScreen';
 import KarigarsScreen from '../screens/production/KarigarsScreen';
 import NewJobScreen from '../screens/production/NewJobScreen';
+import NewMaterialScreen from '../screens/production/NewMaterialScreen';
 import PickJobDesignScreen from '../screens/production/PickJobDesignScreen';
 import PickKarigarScreen from '../screens/production/PickKarigarScreen';
 import type { MoreStackParamList } from './types';
@@ -85,6 +87,7 @@ export default function MoreStack() {
         component={BusinessDefaultsScreen}
       />
       <Stack.Screen name="ChangeMpin" component={ChangeMpinScreen} />
+      <Stack.Screen name="SyncStatus" component={SyncStatusScreen} />
       <Stack.Screen name="Subscription" component={SubscriptionScreen} />
       <Stack.Screen name="Notifications" component={NotificationsScreen} />
       <Stack.Screen
@@ -112,6 +115,7 @@ export default function MoreStack() {
       <Stack.Screen name="PickJobDesign" component={PickJobDesignScreen} />
       <Stack.Screen name="PickKarigar" component={PickKarigarScreen} />
       <Stack.Screen name="AddProgress" component={AddProgressScreen} />
+      <Stack.Screen name="NewMaterial" component={NewMaterialScreen} />
       <Stack.Screen name="Karigars" component={KarigarsScreen} />
       <Stack.Screen name="KarigarDetail" component={KarigarDetailScreen} />
       <Stack.Screen name="AddKarigar" component={AddKarigarScreen} />

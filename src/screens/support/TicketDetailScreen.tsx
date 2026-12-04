@@ -17,7 +17,10 @@ import StatusBadge from '../../components/StatusBadge';
 import type { MoreStackParamList } from '../../navigation/types';
 import { formatDateTime } from '../../orders/dates';
 import { STATUS_LABEL, validateReply } from '../../support/support';
+import { pickAttachment } from '../../support/pickAttachment';
 import { useSupport } from '../../support/store';
+import type { Attachment } from '../../support/types';
+import AttachmentChip, { AttachButton } from './AttachmentChip';
 import { colors } from '../../theme';
 
 type Props = NativeStackScreenProps<MoreStackParamList, 'TicketDetail'>;
@@ -32,6 +35,7 @@ export default function TicketDetailScreen({ navigation, route }: Props) {
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [attachment, setAttachment] = useState<Attachment | undefined>();
 
   if (!ticket) {
     return (
@@ -44,15 +48,16 @@ export default function TicketDetailScreen({ navigation, route }: Props) {
   const closed = ticket.status === 'closed';
 
   const send = async () => {
-    const problem = validateReply(text);
+    const problem = validateReply(text, attachment);
     if (problem) {
       setError(problem);
       return;
     }
     setSending(true);
     try {
-      await reply(ticket.id, text);
+      await reply(ticket.id, text, attachment);
       setText('');
+      setAttachment(undefined);
       setError(null);
     } catch {
       fail();
@@ -99,7 +104,12 @@ export default function TicketDetailScreen({ navigation, route }: Props) {
 
         {ticket.messages.map(message => (
           <View key={message.id} style={styles.bubble}>
-            <Text style={styles.bubbleText}>{message.text}</Text>
+            {message.text ? (
+              <Text style={styles.bubbleText}>{message.text}</Text>
+            ) : null}
+            {message.attachment ? (
+              <AttachmentChip attachment={message.attachment} />
+            ) : null}
             <Text style={styles.bubbleTime}>{formatDateTime(message.at)}</Text>
           </View>
         ))}
@@ -111,6 +121,21 @@ export default function TicketDetailScreen({ navigation, route }: Props) {
 
       <View style={[styles.composer, { paddingBottom: 12 + insets.bottom }]}>
         {error ? <Text style={styles.error}>{error}</Text> : null}
+        {attachment ? (
+          <AttachmentChip
+            attachment={attachment}
+            onRemove={() => setAttachment(undefined)}
+          />
+        ) : (
+          <AttachButton
+            onPress={async () => {
+              const file = await pickAttachment();
+              if (file) {
+                setAttachment(file);
+              }
+            }}
+          />
+        )}
         <View style={styles.row}>
           <TextInput
             value={text}
@@ -157,6 +182,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryLight,
     borderRadius: 12,
     padding: 12,
+    gap: 6,
   },
   bubbleText: { fontSize: 15, color: colors.text },
   bubbleTime: { marginTop: 4, fontSize: 11, color: colors.muted },

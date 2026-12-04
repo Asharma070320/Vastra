@@ -1,5 +1,12 @@
 import React from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ruleLabel, ruleValue } from '../../catalog/pricing';
 import { useCatalog } from '../../catalog/store';
@@ -39,7 +46,21 @@ export default function DesignDetailScreen({ navigation, route }: Props) {
 
   return (
     <View style={styles.screen}>
-      <AppBar title={d.name} onBack={() => navigation.goBack()} />
+      <AppBar
+        title={d.name}
+        onBack={() => navigation.goBack()}
+        right={
+          <Pressable
+            hitSlop={10}
+            onPress={() =>
+              navigation.navigate('EditDesign', { designId: d.id })
+            }
+            accessibilityRole="button"
+          >
+            <Text style={styles.edit}>EDIT</Text>
+          </Pressable>
+        }
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.hero}>
           {d.imageUri ? (
@@ -138,6 +159,7 @@ export default function DesignDetailScreen({ navigation, route }: Props) {
 }
 
 const styles = StyleSheet.create({
+  edit: { color: colors.onPrimary, fontWeight: '800', fontSize: 14 },
   flex: { flex: 1 },
   content: { paddingBottom: 32 },
   firstCard: { marginTop: 0 },

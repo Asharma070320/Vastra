@@ -17,6 +17,7 @@ type CatalogState = {
   designs: Design[];
   categories: CustomerCategory[];
   addDesign: (d: NewDesign) => Promise<void>;
+  updateDesign: (id: string, changes: Partial<NewDesign>) => Promise<void>;
   addCategory: (c: NewCustomerCategory) => Promise<CustomerCategory>;
 };
 
@@ -45,6 +46,14 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     [updateDesigns],
   );
 
+  const updateDesign = useCallback(
+    (id: string, changes: Partial<NewDesign>) =>
+      updateDesigns(current =>
+        current.map(d => (d.id === id ? { ...d, ...changes } : d)),
+      ),
+    [updateDesigns],
+  );
+
   const addCategory = useCallback(
     async (c: NewCustomerCategory) => {
       const category: CustomerCategory = {
@@ -64,6 +73,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
       designs: designList.items,
       categories: categoryList.items,
       addDesign,
+      updateDesign,
       addCategory,
     }),
     [
@@ -72,6 +82,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
       categoryList.ready,
       categoryList.items,
       addDesign,
+      updateDesign,
       addCategory,
     ],
   );

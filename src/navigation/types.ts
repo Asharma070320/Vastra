@@ -3,6 +3,7 @@ import type { LedgerParty } from '../screens/accounts/partyCopy';
 import type { InvoiceGroup } from '../invoices/invoices';
 import type { DispatchGroup } from '../packing/dispatch';
 import type { PackageGroup } from '../packing/packing';
+import type { MaterialKind } from '../production/materials';
 import type { ReturnKind } from '../returns/types';
 import type { OrderLine } from '../orders/types';
 
@@ -17,6 +18,7 @@ export type CatalogStackParamList = {
       }
     | undefined;
   DesignDetail: { designId: string };
+  EditDesign: { designId: string };
   Categories: { selectedIds: string[] };
   TextPage: { kind: 'recipe' | 'note'; value: string };
 };
@@ -41,6 +43,7 @@ export type MoreStackParamList = {
   TicketDetail: { ticketId: string };
   BusinessDefaults: undefined;
   ChangeMpin: undefined;
+  SyncStatus: undefined;
   Employees: undefined;
   EmployeeDetail: { employeeId: string };
   AddEmployee: undefined;
@@ -61,6 +64,7 @@ export type MoreStackParamList = {
   PickJobDesign: undefined;
   PickKarigar: undefined;
   AddProgress: { jobId: string };
+  NewMaterial: { jobId: string; kind: MaterialKind };
   Karigars: undefined;
   KarigarDetail: { karigarId: string };
   AddKarigar: undefined;

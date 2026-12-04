@@ -32,6 +32,7 @@ import type { JobAction } from '../../production/types';
 import { colors } from '../../theme';
 import { formatCompactRupees, formatRupees } from '../../utils/format';
 import { JOB_TONE } from './jobTone';
+import MaterialsCard from './MaterialsCard';
 
 type Props = NativeStackScreenProps<MoreStackParamList, 'JobDetail'>;
 
@@ -160,6 +161,17 @@ export default function JobDetailScreen({ navigation, route }: Props) {
             ) : null}
           </Card>
         ) : null}
+
+        <MaterialsCard
+          jobId={job.id}
+          canEdit={
+            can('production.update') &&
+            (job.status === 'open' || job.status === 'in_progress')
+          }
+          onOpen={kind =>
+            navigation.navigate('NewMaterial', { jobId: job.id, kind })
+          }
+        />
 
         <Card style={styles.card}>
           <Text style={styles.heading}>Status history</Text>

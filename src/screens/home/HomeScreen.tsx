@@ -13,6 +13,7 @@ import { AlertList, RecentList } from './DashboardSections';
 import { DashboardSkeleton, Notice, StateMessage } from './DashboardStates';
 import FilterBar from './FilterBar';
 import KpiCard from './KpiCard';
+import QuickActions from './QuickActions';
 import { navigateToTarget } from './navigateToTarget';
 
 type Props = BottomTabScreenProps<RootTabParamList, 'Home'>;
@@ -94,6 +95,7 @@ export default function HomeScreen({ navigation }: Props) {
           />
         }
       >
+        <QuickActions navigation={navigation} />
         <Notice text="Sample data until the server is connected" />
         {staleError ? (
           <Notice

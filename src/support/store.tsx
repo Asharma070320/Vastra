@@ -3,7 +3,7 @@ import { useStoredList } from '../hooks/useStoredList';
 import { createRequiredContext } from '../utils/createRequiredContext';
 import { newId } from '../utils/id';
 import { addMessage, buildTicket, withStatus } from './support';
-import type { NewTicket, Ticket, TicketStatus } from './types';
+import type { Attachment, NewTicket, Ticket, TicketStatus } from './types';
 
 const SUPPORT_KEY = 'vastra.support.v1';
 
@@ -11,7 +11,11 @@ type SupportState = {
   ready: boolean;
   tickets: Ticket[];
   createTicket: (input: NewTicket) => Promise<Ticket>;
-  reply: (ticketId: string, text: string) => Promise<void>;
+  reply: (
+    ticketId: string,
+    text: string,
+    attachment?: Attachment,
+  ) => Promise<void>;
   setStatus: (ticketId: string, status: TicketStatus) => Promise<void>;
 };
 
@@ -41,11 +45,16 @@ export function SupportProvider({ children }: { children: React.ReactNode }) {
   );
 
   const reply = useCallback(
-    (ticketId: string, text: string) =>
+    (ticketId: string, text: string, attachment?: Attachment) =>
       update(current =>
         current.map(t =>
           t.id === ticketId
-            ? addMessage(t, { id: newId('m'), text, at: Date.now() })
+            ? addMessage(t, {
+                id: newId('m'),
+                text,
+                at: Date.now(),
+                ...(attachment ? { attachment } : {}),
+              })
             : t,
         ),
       ),

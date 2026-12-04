@@ -1,4 +1,10 @@
-import type { NewTicket, Ticket, TicketMessage, TicketStatus } from './types';
+import type {
+  Attachment,
+  NewTicket,
+  Ticket,
+  TicketMessage,
+  TicketStatus,
+} from './types';
 
 export const SUBJECT_MAX = 80;
 export const MESSAGE_MIN = 10;
@@ -29,9 +35,12 @@ export function validateTicket(input: NewTicket): TicketErrors {
 }
 
 /** What is wrong with a reply, or null when it can be sent. */
-export function validateReply(text: string): string | null {
+export function validateReply(
+  text: string,
+  attachment?: Attachment,
+): string | null {
   const trimmed = text.trim();
-  if (!trimmed) {
+  if (!trimmed && !attachment) {
     return 'Write a message first';
   }
   return trimmed.length > MESSAGE_MAX
@@ -62,7 +71,14 @@ export function buildTicket(
     status: 'open',
     createdAt: now,
     updatedAt: now,
-    messages: [{ id: ids.message, text: input.message.trim(), at: now }],
+    messages: [
+      {
+        id: ids.message,
+        text: input.message.trim(),
+        at: now,
+        ...(input.attachment ? { attachment: input.attachment } : {}),
+      },
+    ],
   };
 }
 

@@ -11,6 +11,13 @@ import { ROLE_LABEL } from '../../config/roles';
 import { useWorkspace } from '../../hooks/useWorkspace';
 import type { MoreStackParamList } from '../../navigation/types';
 import { useSettings } from '../../settings/store';
+import {
+  SERVER_CONNECTED,
+  syncState,
+  syncSummary,
+  totalPending,
+} from '../../sync/syncStatus';
+import { usePending } from '../../sync/usePending';
 import { colors } from '../../theme';
 import pkg from '../../../package.json';
 
@@ -49,6 +56,7 @@ export default function SettingsScreen({ navigation }: Props) {
   const { phone } = useAuth();
   const { name, branch, role, can } = useWorkspace();
   const { settings } = useSettings();
+  const pending = usePending();
 
   return (
     <ScreenSheet
@@ -73,6 +81,15 @@ export default function SettingsScreen({ navigation }: Props) {
           title="Change MPIN"
           hint="Use a new 6-digit code to unlock the app"
           onPress={() => navigation.navigate('ChangeMpin')}
+        />
+
+        <NavItem
+          title="Sync & updates"
+          hint={syncSummary(
+            syncState(SERVER_CONNECTED, pending),
+            totalPending(pending),
+          )}
+          onPress={() => navigation.navigate('SyncStatus')}
         />
 
         <Card style={styles.card}>
